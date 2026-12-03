@@ -1,5 +1,6 @@
 import React, { useState } from "react";
 import { createRoot } from "react-dom/client";
+import { ArenaSelect } from "./arena-select.jsx";
 import { FighterSelect } from "./fighter-select.jsx";
 import { fighterIds } from "./fighters/roster.js";
 import { Match } from "./match.jsx";
@@ -12,6 +13,7 @@ import "./style.css";
 
 function App() {
   const [picks, setPicks] = useState(["", ""]);
+  const [selectingArena, setSelectingArena] = useState(false);
   const [match, setMatch] = useState(null);
 
   function pickFighter(slot, id) {
@@ -32,15 +34,20 @@ function App() {
     setPicks([left, right]);
   }
 
-  function startMatch() {
+  function startMatch(arenaId) {
     const [leftFighterId, rightFighterId] = picks;
-    if (!leftFighterId || !rightFighterId || leftFighterId === rightFighterId)
-      return;
-    setMatch({ leftFighterId, rightFighterId, mode: "spectate" });
+    setSelectingArena(false);
+    setMatch({ leftFighterId, rightFighterId, arenaId, mode: "spectate" });
   }
 
   if (match) {
     return <Match config={match} onChangeFighters={() => setMatch(null)} />;
+  }
+
+  if (selectingArena) {
+    return (
+      <ArenaSelect onBack={() => setSelectingArena(false)} onStart={startMatch} />
+    );
   }
 
   return (
@@ -48,7 +55,7 @@ function App() {
       picks={picks}
       onPick={pickFighter}
       onRandom={pickRandom}
-      onStart={startMatch}
+      onContinue={() => setSelectingArena(true)}
     />
   );
 }

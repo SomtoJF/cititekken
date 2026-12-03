@@ -1,4 +1,5 @@
 import * as THREE from "three";
+import { getArena } from "./arenas.js";
 import { controlExhibitionFighter } from "./exhibition-ai.js";
 import { faceoffBackground } from "./faceoff.js";
 import { randomBetween as rand } from "./fighters/fighter.js";
@@ -23,7 +24,12 @@ function loadArtwork(url) {
 }
 
 export class Arena {
-  constructor(container, { leftFighterId, rightFighterId }, onUpdate, onError) {
+  constructor(
+    container,
+    { leftFighterId, rightFighterId, arenaId },
+    onUpdate,
+    onError,
+  ) {
     this.onUpdate = onUpdate;
     this.paused = false;
     this.speed = 1;
@@ -73,7 +79,7 @@ export class Arena {
     this.log = "Loading fighter artwork…";
     this.publish();
     const artwork = [
-      "/scene/grassland.png",
+      getArena(arenaId).image,
       faceoffBackground,
       ...this.fighters.map((fighter) => fighter.profile.portrait),
     ];

@@ -1,10 +1,11 @@
 import React, { useState } from "react";
-import { Check, Play, Shuffle } from "lucide-react";
+import { ArrowRight, Check, Shuffle } from "lucide-react";
+import { defaultArena } from "./arenas.js";
 import { fighterIds, roster } from "./fighters/roster.js";
 
 const sides = ["Left", "Right"];
 
-export function FighterSelect({ picks, onPick, onRandom, onStart }) {
+export function FighterSelect({ picks, onPick, onRandom, onContinue }) {
   const [activeSide, setActiveSide] = useState(0);
   const canStart = picks.every(Boolean) && picks[0] !== picks[1];
   const names = picks.map((id) => (id ? roster[id].profile.name : "Open"));
@@ -19,7 +20,10 @@ export function FighterSelect({ picks, onPick, onRandom, onStart }) {
 
   return (
     <div className="game fighter-select">
-      <div className="field-backdrop" />
+      <div
+        className="field-backdrop"
+        style={{ "--field-image": `url(${defaultArena.image})` }}
+      />
       <main className="selection-content" aria-labelledby="selection-title">
         <h1 id="selection-title">Select fighters</h1>
         <div
@@ -65,10 +69,10 @@ export function FighterSelect({ picks, onPick, onRandom, onStart }) {
           </button>
           <button
             className="action-button"
-            onClick={onStart}
+            onClick={onContinue}
             disabled={!canStart}
           >
-            <Play size={18} /> Watch Fight
+            Select Arena <ArrowRight size={18} aria-hidden="true" />
           </button>
         </div>
       </main>

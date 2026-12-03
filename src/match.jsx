@@ -10,6 +10,7 @@ import {
   X,
 } from "lucide-react";
 import { Arena } from "./arena.js";
+import { getArena } from "./arenas.js";
 import { faceoffBackground } from "./faceoff.js";
 import { roster } from "./fighters/roster.js";
 
@@ -23,6 +24,7 @@ const initialFight = {
   move: ["READY", "READY"],
 };
 export function Match({ config, onChangeFighters }) {
+  const arena = getArena(config.arenaId);
   const left = roster[config.leftFighterId].profile;
   const right = roster[config.rightFighterId].profile;
   const matchScreen = useRef(null);
@@ -119,7 +121,10 @@ export function Match({ config, onChangeFighters }) {
       tabIndex={-1}
       aria-label={`${left.name} versus ${right.name}, AI fighting exhibition`}
     >
-      <div className="field-backdrop" />
+      <div
+        className="field-backdrop"
+        style={{ "--field-image": `url(${arena.image})` }}
+      />
       <div ref={mount} className="canvas-host" />
       <div className="game-shade" />
       {!opening && !loading && (
@@ -150,6 +155,7 @@ export function Match({ config, onChangeFighters }) {
       )}
       {opening && (
         <Faceoff
+          arenaName={arena.name}
           fighters={[left, right]}
           paused={paused}
           onSkip={() => engine.current?.skipIntro()}
@@ -223,7 +229,8 @@ export function Match({ config, onChangeFighters }) {
                 <RotateCcw size={17} aria-hidden="true" /> Restart match
               </button>
               <button onClick={onChangeFighters}>
-                <ArrowLeft size={17} aria-hidden="true" /> Back to fighter select
+                <ArrowLeft size={17} aria-hidden="true" /> Back to fighter
+                select
               </button>
             </div>
             <div className="pause-settings">
@@ -256,7 +263,7 @@ export function Match({ config, onChangeFighters }) {
     </main>
   );
 }
-function Faceoff({ fighters, paused, onSkip }) {
+function Faceoff({ arenaName, fighters, paused, onSkip }) {
   const [left, right] = fighters;
   return (
     <section
@@ -284,7 +291,8 @@ function Faceoff({ fighters, paused, onSkip }) {
         <h1>{right.name}</h1>
       </div>
       <div className="stage-title">
-        OPEN FIELD<span>EXHIBITION MATCH</span>
+        {arenaName}
+        <span>EXHIBITION MATCH</span>
       </div>
       <button
         className="skip-intro"
@@ -302,11 +310,7 @@ function FighterHUD({ side, fighter, hp, wins }) {
     <div className={"fighter-hud " + side}>
       <div className="fighter-heading">
         <div className="avatar">
-          <img
-            src={fighter.atlas}
-            style={{ top: fighter.avatarTop }}
-            alt=""
-          />
+          <img src={fighter.atlas} style={{ top: fighter.avatarTop }} alt="" />
         </div>
         <h2>{fighter.name.toUpperCase()}</h2>
       </div>
