@@ -111,6 +111,7 @@ button:disabled {
 .right .avatar {
   border-color: #bd925a;
   background: #30291f;
+  transform: scaleX(-1);
 }
 .right .avatar img {
   left: -58px;
