@@ -1,0 +1,19 @@
+import { Fighter } from "../fighter.js";
+import { exhibitionMoves } from "../moves.js";
+
+export class GehGeh extends Fighter {
+  static profile = {
+    id: "gehgeh",
+    name: "Geh Geh",
+    shortName: "Geh Geh",
+    title: "The Professor",
+    portrait: "/faceoff/fighters/gehgeh.png",
+    atlas: "/fighters/gehgeh-atlas.png",
+    avatarTop: -35,
+    atlasDirection: 1,
+  };
+
+  get moveset() {
+    return exhibitionMoves;
+  }
+}

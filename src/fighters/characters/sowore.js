@@ -1,0 +1,19 @@
+import { Fighter } from "../fighter.js";
+import { exhibitionMoves } from "../moves.js";
+
+export class Sowore extends Fighter {
+  static profile = {
+    id: "sowore",
+    name: "Sowore",
+    shortName: "Sowore",
+    title: "The Activist",
+    portrait: "/faceoff/fighters/sowore.png",
+    atlas: "/fighters/sowore-atlas.png",
+    avatarTop: -28,
+    atlasDirection: 1,
+  };
+
+  get moveset() {
+    return exhibitionMoves;
+  }
+}

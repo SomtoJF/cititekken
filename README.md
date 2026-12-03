@@ -1,5 +1,5 @@
 # Aso Arena
-React + Three.js AI spectator fighting game with original fictional Tinubu and Peter Obi character art. Political satire; no affiliation or endorsement.
+React + Three.js AI spectator fighting game with original fictional Tinubu, Peter Obi, Sowore, and Geh Geh character art. Political satire; no affiliation or endorsement.
 
 ## Run
 ```sh

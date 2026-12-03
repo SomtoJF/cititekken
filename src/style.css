@@ -862,8 +862,17 @@ button:disabled {
   list-style: none;
 }
 .fighter-roster li {
-  flex: 0 1 clamp(121px, 37vw, 242px);
+  flex: 0 1 176px;
   min-width: 0;
+}
+@media (max-width: 790px) {
+  .fighter-roster {
+    max-width: 420px;
+    margin-inline: auto;
+  }
+  .fighter-roster li {
+    flex-basis: clamp(121px, 37vw, 195px);
+  }
 }
 .fighter-card {
   --side-color: var(--green);
