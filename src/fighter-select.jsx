@@ -18,11 +18,15 @@ export function FighterSelect({ picks, onPick, onRandom, onStart }) {
   }
 
   return (
-    <main className="game fighter-select">
+    <div className="game fighter-select">
       <div className="field-backdrop" />
-      <section className="selection-content" aria-labelledby="selection-title">
+      <main className="selection-content" aria-labelledby="selection-title">
         <h1 id="selection-title">Select fighters</h1>
-        <div className="selection-slots" role="group" aria-label="Choose a side to fill">
+        <div
+          className="selection-slots"
+          role="group"
+          aria-label="Choose a side to fill"
+        >
           {sides.map((side, index) => (
             <button
               key={side}
@@ -37,7 +41,8 @@ export function FighterSelect({ picks, onPick, onRandom, onStart }) {
           ))}
         </div>
         <p className="selection-status" role="status">
-          Left fighter: {names[0]}. Right fighter: {names[1]}. Picking {sides[activeSide].toLowerCase()}.
+          Left fighter: {names[0]}. Right fighter: {names[1]}. Picking{" "}
+          {sides[activeSide].toLowerCase()}.
         </p>
         <ul className="fighter-roster" aria-label="Fighter roster">
           {fighterIds.map((id) => (
@@ -58,12 +63,20 @@ export function FighterSelect({ picks, onPick, onRandom, onStart }) {
           >
             <Shuffle size={18} /> Pick random
           </button>
-          <button className="action-button" onClick={onStart} disabled={!canStart}>
+          <button
+            className="action-button"
+            onClick={onStart}
+            disabled={!canStart}
+          >
             <Play size={18} /> Watch Fight
           </button>
         </div>
-      </section>
-    </main>
+      </main>
+      <footer className="selection-footer">
+        <span>Fictional fights. Political satire.</span>
+        <a href="terms.html">Terms &amp; Conditions</a>
+      </footer>
+    </div>
   );
 }
 
@@ -73,7 +86,11 @@ function FighterCard({ profile, pickedSide, onPick }) {
     <button
       className="fighter-card"
       data-side={side}
-      aria-label={side ? `${profile.name}, picked for ${side.toLowerCase()}` : profile.name}
+      aria-label={
+        side
+          ? `${profile.name}, picked for ${side.toLowerCase()}`
+          : profile.name
+      }
       onClick={onPick}
     >
       <img src={profile.portrait} alt="" />

@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
+  ArrowLeft,
   Pause,
   Play,
   RotateCcw,
@@ -217,9 +218,14 @@ export function Match({ config, onChangeFighters }) {
             >
               <Play size={19} /> Resume fight
             </button>
-            <button className="restart-button" onClick={rematch}>
-              <RotateCcw size={17} /> Restart match
-            </button>
+            <div className="pause-secondary-actions">
+              <button onClick={rematch}>
+                <RotateCcw size={17} aria-hidden="true" /> Restart match
+              </button>
+              <button onClick={onChangeFighters}>
+                <ArrowLeft size={17} aria-hidden="true" /> Back to fighter select
+              </button>
+            </div>
             <div className="pause-settings">
               <button onClick={toggleSound} aria-pressed={sound}>
                 {sound ? <Volume2 size={20} /> : <VolumeX size={20} />}
