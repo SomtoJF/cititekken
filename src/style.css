@@ -853,16 +853,17 @@ button:disabled {
   white-space: nowrap;
 }
 .fighter-roster {
+  --roster-gap: clamp(9px, 2vw, 16px);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: clamp(9px, 2vw, 16px);
+  gap: var(--roster-gap);
   padding: 0;
   margin: 0;
   list-style: none;
 }
 .fighter-roster li {
-  flex: 0 1 176px;
+  flex: 0 1 calc((100% - 4 * var(--roster-gap)) / 5);
   min-width: 0;
 }
 @media (max-width: 790px) {
@@ -941,7 +942,7 @@ button:disabled {
 .fighter-card-name {
   padding: 10px 4px;
   font:
-    800 clamp(23px, 5vw, 38px)/1 "Barlow Condensed",
+    800 clamp(23px, 4vw, 32px)/1 "Barlow Condensed",
     sans-serif;
   text-transform: uppercase;
   text-shadow: 0 2px 8px #000;

@@ -79,3 +79,29 @@ Generate an isolated transparent game sprite pair for Aso Arena, using the exact
 ```text
 Edit the two isolated full-body Geh Geh fighters into narrower, perspective-foreshortened poses for 256×384 sprite cells. Keep exact outfit, face, amber glasses, render quality, lighting and original standing figure HEIGHT, with both entire figures visible on transparent alpha. Change the perspective and pose width ONLY: each figure's visible bounds must be at most 72 percent as wide as it is tall. Left: draw the complete jab fist extended diagonally toward screen-right AND toward the camera (seen larger and overlapping the far shoulder), rather than sticking far out horizontally; bring rear foot under his body for a narrower stance. Right: draw the fully extended kick strongly toward camera and slightly right, to foreshorten the leg; emphasize the visible complete boot sole near his far shoulder and keep the rear elbow close. The two figures remain visual right-facing with separate, non-overlapping silhouettes and generous safe blank gutters on all sides. Equal head heights and one grounded foot line. Preserve transparent alpha, no background, shadows, captions, borders, visual effects or labels.
 ```
+
+## Portable
+
+- `portable-atlas.png` uses the 1024 × 1536 RGBA format and the same 16-pose frame order. The generated poses were packed into fixed cells with transparent gutters and a shared ground line. `../faceoff/fighters/portable.png` is an original 1182 × 1330 transparent portrait shared by the face-off and roster.
+- Both assets were created using built-in OpenAI ImageGen. The public photo supplied facial likeness and hair inspiration. The fictional quilted vest, petrol teal panels, orange piping, and wrapped hands were designed for Aso Arena. [Portable visual reference](https://www.thisdaylive.com/2025/02/22/portable-and-his-many-controversies/)
+
+### Portrait prompt
+
+Image 1 is the likeness photo. Image 2 is Tinubu's existing face-off portrait.
+
+```text
+Create an original fictional Aso Arena fighter face-off portrait of the Nigerian musician Portable (Habeeb Okikiola). Image 1 is for facial likeness: preserve his recognizable angular face, short pink, mint-green and blond dyed curls in separate patches, subtle cheek tattoos, short mustache and chin beard, and small gold earring. Image 2 is an existing Aso Arena portrait used only for composition, crop and rendering style. Create new costume: sleeveless black quilted leather street-fight vest with petrol teal panels and small orange piping, one short gold chain with no pendant, charcoal hand wraps, and dark trousers. Lean, athletic adult proportions. Warm amber rim lighting with cool front fill, crisp skin texture, realistic detailed painted game art. Three-quarter profile facing right toward opponent with raised guard fist, waist-up, full hairline with slight headroom, elbows and hands inside the portrait where possible, bottom of waist at lower edge. Transparent RGBA background, roughly 1182 × 1330 portrait aspect. One fighter, no text, logos, scenery, lighting glow beyond silhouette or borders.
+```
+
+### Atlas prompt
+
+Image 1 is Portable's new portrait. Image 2 is Sowore's existing atlas.
+
+```text
+Generate one original combat pose atlas for the fictional Portable fighter in Aso Arena. Image 1 supplies the exact face, multicolored short dyed curls, facial tattoos, black sleeveless quilted vest with petrol teal panels and orange piping, short gold chain and charcoal wraps. Carry this costume through all poses, adding slim dark trousers and black lace-up boots. Image 2 is for cell layout, camera angle and pose gestures only. Match his lean, athletic build, detailed realistic painted materials and warm rim light.
+Deliver an actual transparent 1024 × 1536 RGBA PNG, with exactly one complete full-body fighter in each of 16 cells of a clean 4 × 4 grid (256 × 384 cells). Each fighter faces right in the same three-quarter side view. All 16 frames use a fixed camera, the same body scale, and a floor at y=365 within each cell. Center grounded stances with around 320 px of visible height, preserving a clear transparent border in every cell. For extended attacks, foreshorten the limbs slightly toward the camera so silhouettes stay under 240 px wide at the same scale, with the whole fist, elbow, and boot visible. Keep the grounded knockout carefully foreshortened to fit its cell. Transparent background only, with clear transparent gaps between figures. No text, grid marks, shadows, effects or props.
+Row 1: ready guarded stance, alternate upright staggered stance, jab windup, fully extended rightward jab.
+Row 2: jab recovery, cross windup with hips coiled, rightward cross extension, raised right knee before kick.
+Row 3: extended high right-facing side kick with other boot planted, knee retracting after kick, standing high forearm guard, crouching guard.
+Row 4: light hit recoil, strong backward stagger, standing victory with a fist overhead, grounded knockout on his back.
+```
