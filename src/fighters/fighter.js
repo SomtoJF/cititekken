@@ -1,9 +1,5 @@
 import * as THREE from "three";
 
-// Sixteen authored poses per fighter. Rows are idle/punch, cross/kick,
-// kick/guard, and stagger/victory/knockout. Cell padding prevents UV bleed.
-const COLS = 4;
-const ROWS = 4;
 const clamp = THREE.MathUtils.clamp;
 export const randomBetween = (min, max) => min + Math.random() * (max - min);
 
@@ -108,22 +104,29 @@ export class Fighter {
   }
 
   frameBounds(frame) {
-    return { left: (frame % COLS) * 256, width: 256, pivot: 128 };
+    const { columns, sheetWidth, frameBounds } = this.profile.atlasLayout;
+    const cellWidth = sheetWidth / columns;
+    const { leftOffset = 0, width = cellWidth, pivot = cellWidth / 2 - leftOffset } =
+      frameBounds?.[frame] ?? {};
+    return { left: (frame % columns) * cellWidth + leftOffset, width, pivot };
   }
 
   setFrame(frame) {
     if (this.frame === frame) return;
     this.frame = frame;
-    const inset = 0.001;
+    const { columns, rows, sheetWidth } = this.profile.atlasLayout;
+    // Keep the inset proportional to a cell to avoid sampling adjacent poses.
+    const insetX = 0.004 / columns;
+    const insetY = 0.004 / rows;
     const { left, width, pivot } = this.frameBounds(frame);
-    this.frameWidth = width / 256;
+    this.frameWidth = width / (sheetWidth / columns);
     const mirrored = this.profile.atlasDirection !== this.direction;
-    const repeatX = width / 1024 - inset * 2;
+    const repeatX = width / sheetWidth - insetX * 2;
     this.sprite.center.x = mirrored ? 1 - pivot / width : pivot / width;
-    this.texture.repeat.set(mirrored ? -repeatX : repeatX, 1 / ROWS - inset * 2);
+    this.texture.repeat.set(mirrored ? -repeatX : repeatX, 1 / rows - insetY * 2);
     this.texture.offset.set(
-      left / 1024 + inset + (mirrored ? repeatX : 0),
-      1 - (Math.floor(frame / COLS) + 1) / ROWS + inset,
+      left / sheetWidth + insetX + (mirrored ? repeatX : 0),
+      1 - (Math.floor(frame / columns) + 1) / rows + insetY,
     );
   }
 

@@ -103,7 +103,6 @@ button:disabled {
 }
 .avatar img {
   position: absolute;
-  width: 640px;
   max-width: none;
   left: -58px;
   top: -20px;

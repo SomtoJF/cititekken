@@ -310,7 +310,11 @@ function FighterHUD({ side, fighter, hp, wins }) {
     <div className={"fighter-hud " + side}>
       <div className="fighter-heading">
         <div className="avatar">
-          <img src={fighter.atlas} style={{ top: fighter.avatarTop }} alt="" />
+          <img
+            src={fighter.atlas}
+            style={{ top: fighter.avatarTop, width: 160 * fighter.atlasLayout.columns }}
+            alt=""
+          />
         </div>
         <h2>{fighter.name.toUpperCase()}</h2>
       </div>

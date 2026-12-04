@@ -9,6 +9,7 @@ export class Sowore extends Fighter {
     title: "The Activist",
     portrait: "/faceoff/fighters/sowore.png",
     atlas: "/fighters/sowore-atlas.png",
+    atlasLayout: { columns: 4, rows: 4, sheetWidth: 1024 },
     avatarTop: -28,
     atlasDirection: 1,
   };
