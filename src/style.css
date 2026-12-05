@@ -813,72 +813,63 @@ button:disabled {
 .fighter-select {
   display: grid;
   grid-template-rows: 1fr auto;
-  row-gap: clamp(16px, 4vh, 32px);
+  row-gap: clamp(12px, 3vh, 26px);
   overflow: auto;
-  padding: max(22px, env(safe-area-inset-top)) 18px
-    max(22px, env(safe-area-inset-bottom));
+  padding: max(18px, env(safe-area-inset-top)) clamp(12px, 3vw, 44px)
+    max(14px, env(safe-area-inset-bottom));
 }
 .fighter-select .field-backdrop {
   position: fixed;
+  z-index: -1;
   background-image:
-    linear-gradient(180deg, #101c20c7, #0a1110f5), var(--field-image);
+    linear-gradient(0deg, #080f14ee, transparent 34%, transparent 72%, #080f1466),
+    radial-gradient(ellipse at center, #08141880, transparent 72%),
+    url("/fighter-select/lagos-alley.webp");
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
 }
 .selection-content {
+  --roster-gap: clamp(6px, 1.2vw, 14px);
+  --card-width: 131px;
   position: relative;
-  width: min(100%, 790px);
-  margin: auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) min(44%, 440px) minmax(0, 1fr);
+  grid-template-areas: "p1 panels p2";
+  align-items: center;
+  gap: clamp(4px, 1vw, 18px);
+  width: min(100%, 1580px);
+  margin-inline: auto;
   text-align: center;
 }
-.selection-content h1 {
-  margin: 0 0 clamp(15px, 4vh, 36px);
-  font:
-    800 italic clamp(47px, 9vw, 96px)/0.9 "Barlow Condensed",
-    sans-serif;
+.selection-panels {
+  grid-area: panels;
+  display: grid;
+  align-items: stretch;
+  min-width: 0;
+}
+.selection-panel {
+  display: grid;
+  grid-area: 1 / 1;
+  grid-template-rows: auto 1fr auto;
+  align-items: center;
+  min-width: 0;
+  opacity: 1;
+  transition: opacity 180ms ease;
+}
+.selection-panel[data-active="false"] {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 180ms ease, visibility 0s linear 180ms;
+}
+.selection-panel h1 {
+  margin: 0 0 clamp(14px, 3vh, 26px);
+  font: 800 clamp(38px, 5vw, 74px)/0.9 "Barlow Condensed", sans-serif;
+  font-style: italic;
   letter-spacing: -0.02em;
   text-transform: uppercase;
   color: #fff2c7;
-}
-.selection-slots {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: clamp(8px, 2vw, 14px);
-  width: min(100%, 500px);
-  margin: 0 auto clamp(14px, 3vh, 24px);
-}
-.selection-slot {
-  --side-color: var(--green);
-  display: grid;
-  justify-items: start;
-  gap: 3px;
-  min-height: 53px;
-  padding: 8px 13px;
-  text-align: left;
-  color: #fff6e4;
-  background: #101b1a;
-  border: 1px solid #a8cdbd56;
-  border-left: 3px solid var(--side-color);
-}
-.selection-slot:last-child,
-.fighter-card[data-side="Right"] {
-  --side-color: var(--gold);
-}
-.selection-slot[aria-pressed="true"] {
-  border-color: var(--side-color);
-  background: #23312b;
-}
-.selection-slot:hover {
-  background: #23312b;
-}
-.selection-slot span {
-  color: var(--side-color);
-  font-size: 11px;
-  font-weight: 600;
-  letter-spacing: 0.13em;
-  text-transform: uppercase;
-}
-.selection-slot strong {
-  font-size: clamp(16px, 3vw, 20px);
-  line-height: 1.1;
+  text-shadow: 0 3px 18px #081014;
 }
 .selection-status {
   position: absolute;
@@ -889,28 +880,67 @@ button:disabled {
   clip-path: inset(50%);
   white-space: nowrap;
 }
+.fighter-portrait {
+  --side-color: var(--green);
+  position: relative;
+  grid-area: p1;
+  align-self: stretch;
+  isolation: isolate;
+  display: grid;
+  align-items: end;
+  min-height: 0;
+  margin: 0;
+}
+.fighter-portrait[data-side="P2"] {
+  --side-color: var(--gold);
+  grid-area: p2;
+}
+.fighter-portrait img {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  object-position: center bottom;
+  filter: drop-shadow(0 16px 28px #040a10c9);
+  mask-image: linear-gradient(#000 83%, transparent);
+}
+.fighter-portrait[data-side="P2"] img {
+  transform: scaleX(-1);
+}
+.fighter-portrait-label {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 0 4px clamp(2px, 2.4vh, 22px);
+  text-transform: uppercase;
+}
+.fighter-portrait-label span {
+  padding: 2px 9px;
+  background: var(--side-color);
+  color: #13211d;
+  font: 800 1rem/1.1 "Barlow Condensed", sans-serif;
+  letter-spacing: 0.07em;
+}
+.fighter-portrait-label strong {
+  color: #fff2c7;
+  font: 800 italic clamp(24px, 4vw, 58px)/0.95 "Barlow Condensed", sans-serif;
+  text-shadow: 0 2px 4px #081014, 0 4px 18px #081014;
+}
 .fighter-roster {
-  --roster-gap: clamp(9px, 2vw, 16px);
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
   gap: var(--roster-gap);
+  width: min(100%, calc(var(--card-width) * 3 + var(--roster-gap) * 2));
   padding: 0;
-  margin: 0;
+  margin: 0 auto;
   list-style: none;
 }
 .fighter-roster li {
-  flex: 0 1 calc((100% - 4 * var(--roster-gap)) / 5);
+  flex: 0 0 calc((100% - 2 * var(--roster-gap)) / 3);
   min-width: 0;
-}
-@media (max-width: 790px) {
-  .fighter-roster {
-    max-width: 420px;
-    margin-inline: auto;
-  }
-  .fighter-roster li {
-    flex-basis: clamp(121px, 37vw, 195px);
-  }
 }
 .fighter-card {
   --side-color: var(--green);
@@ -953,24 +983,40 @@ button:disabled {
   object-position: center top;
   transition: transform 0.18s ease-out;
 }
-.fighter-card:hover img {
+.fighter-card:enabled:hover img {
   transform: scale(1.04);
 }
-.fighter-card:hover {
+.fighter-card:enabled:hover {
   border-color: #faf2db;
+}
+.fighter-card:disabled {
+  opacity: 1;
+  cursor: default;
+}
+.fighter-card[data-side="P2"] {
+  --side-color: var(--gold);
 }
 .fighter-card[data-side] {
   border-color: var(--side-color);
-  box-shadow: inset 0 0 0 2px var(--side-color);
+}
+.fighter-card[data-preview="true"] {
+  box-shadow: inset 0 0 0 1px var(--side-color), 0 0 14px color-mix(in srgb, var(--side-color) 45%, transparent);
+}
+.fighter-card[data-locked="true"] {
+  box-shadow: inset 0 0 0 3px var(--side-color);
+}
+.fighter-card:focus-visible {
+  outline-color: var(--side-color);
+  outline-offset: 2px;
 }
 .fighter-card-side {
   position: absolute;
-  top: 8px;
-  left: 8px;
+  top: 0;
+  left: 0;
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  padding: 4px 7px;
+  padding: 3px 7px;
   background: var(--side-color);
   color: #142019;
   font-size: 12px;
@@ -979,7 +1025,7 @@ button:disabled {
 .fighter-card-name {
   padding: 10px 4px;
   font:
-    800 clamp(23px, 4vw, 32px)/1 "Barlow Condensed",
+    800 clamp(16px, 2.6vw, 27px)/1 "Barlow Condensed",
     sans-serif;
   text-transform: uppercase;
   text-shadow: 0 2px 8px #000;
@@ -1007,8 +1053,8 @@ button:disabled {
   background: #263932;
 }
 .selection-actions button {
-  min-height: 48px;
-  padding: 9px clamp(12px, 4vw, 30px);
+  min-height: 44px;
+  padding: 8px clamp(10px, 1.5vw, 20px);
 }
 .selection-actions button:disabled {
   cursor: default;
@@ -1017,16 +1063,22 @@ button:disabled {
 .selection-actions .action-button:disabled:hover {
   background: #f3d49a;
 }
-.selection-footer {
-  position: relative;
+.selection-footer,
+.selection-legal,
+.selection-keys {
   display: flex;
   flex-wrap: wrap;
-  justify-content: center;
   align-items: center;
-  gap: 4px 18px;
+}
+.selection-footer {
+  position: relative;
+  justify-content: space-between;
+  gap: 8px 20px;
   color: #e0e5db;
   font-size: 0.875rem;
-  text-align: center;
+}
+.selection-legal {
+  gap: 0 14px;
 }
 .selection-footer a {
   padding-block: 5px;
@@ -1037,33 +1089,39 @@ button:disabled {
   outline: 2px solid var(--gold);
   outline-offset: 4px;
 }
-.arena-select {
-  display: grid;
-  overflow: auto;
-  padding: max(22px, env(safe-area-inset-top)) 18px
-    max(22px, env(safe-area-inset-bottom));
-}
-.arena-select .field-backdrop {
-  position: fixed;
-  background-image:
-    linear-gradient(180deg, #101c20c7, transparent 35%, transparent 53%, #0a1110ed),
-    var(--field-image);
-}
-.arena-select .selection-content {
-  display: grid;
-  align-content: space-between;
-  justify-self: center;
-  gap: clamp(72px, 20vh, 200px);
+.selection-keys {
+  gap: 5px 14px;
   margin: 0;
+  padding: 0;
+  list-style: none;
 }
-.arena-select h1 {
-  margin: 0;
-  text-shadow: 0 2px 16px #101718;
+.selection-keys li,
+.selection-keys [data-slot="kbd-group"] {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.selection-keys [data-slot="kbd-group"] {
+  gap: 2px;
+}
+.selection-keys [data-slot="kbd"] {
+  display: inline-grid;
+  place-items: center;
+  min-inline-size: 1.45rem;
+  min-block-size: 1.45rem;
+  padding: 0 4px;
+  border: 1px solid #8d9b93;
+  border-bottom: 2px solid #8d9b93;
+  border-radius: 3px;
+  background: #131d20;
+  color: #fff2c7;
+  font: 700 0.9rem/1 "Barlow Condensed", sans-serif;
 }
 .arena-options {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
-  gap: clamp(8px, 2vw, 16px);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--roster-gap);
+  width: min(100%, 368px);
   margin-inline: auto;
 }
 .arena-option {
@@ -1109,10 +1167,63 @@ button:disabled {
   outline-offset: 3px;
 }
 
-@media (max-width: 560px) {
-  .arena-options {
-    width: min(100%, 350px);
+@media (max-width: 760px) {
+  .selection-content {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-areas: "p1 p2" "panels panels";
+    grid-template-rows: clamp(112px, 25dvh, 210px) auto;
+    align-content: center;
+    max-width: 440px;
+  }
+  .selection-panel h1 {
+    margin-top: 6px;
+  }
+  .fighter-portrait-label strong {
+    font-size: clamp(22px, 6vw, 38px);
+  }
+  .selection-footer {
+    font-size: 0.8rem;
+  }
+  .selection-keys,
+  .selection-legal {
+    column-gap: 9px;
+  }
+}
+@media (max-height: 560px) and (orientation: landscape) {
+  .fighter-select {
+    row-gap: 8px;
+    padding-block: 9px;
+  }
+  .selection-content {
+    --card-width: clamp(64px, 17dvh, 92px);
+    grid-template-columns: minmax(0, 1fr) min(48%, 320px) minmax(0, 1fr);
+    grid-template-areas: "p1 panels p2";
+    grid-template-rows: auto;
+    max-width: none;
+  }
+  .selection-panel h1 {
+    margin: 0 0 9px;
+    font-size: clamp(31px, 8dvh, 46px);
+  }
+  .fighter-portrait-label {
+    padding-bottom: 2px;
+  }
+  .selection-actions {
+    gap: 6px;
+    margin-top: 9px;
+  }
+  .selection-actions button {
+    min-height: 34px;
+    padding: 5px 9px;
+    gap: 6px;
+    font-size: 0.875rem;
+  }
+  .arena-options {
+    width: min(100%, 216px);
+  }
+  .arena-card span {
+    padding: 4px 2px;
+    font-size: 0.95rem;
   }
 }
 
