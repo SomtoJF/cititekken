@@ -10,8 +10,8 @@ import {
   X,
 } from "lucide-react";
 import { Arena } from "./arena.js";
-import { getArena } from "./arenas.js";
-import { faceoffBackground } from "./faceoff.js";
+import { getArena } from "./arenas/index.js";
+import { faceoffBackground, faceoffDuration, faceoffTrack } from "./faceoff.js";
 import { roster } from "./fighters/roster.js";
 
 const initialFight = {
@@ -52,21 +52,18 @@ export function Match({ config, onChangeFighters }) {
     };
   }, [config]);
   function togglePause() {
-    if (!engine.current?.ready) return;
-    setPaused((p) => {
-      engine.current.paused = !p;
-      return !p;
-    });
+    const current = engine.current;
+    if (!current?.ready) return;
+    current.setPaused(!current.paused);
+    setPaused(current.paused);
   }
   function rematch() {
     engine.current?.reset();
     setPaused(false);
   }
   function toggleSound() {
-    setSound((s) => {
-      engine.current?.setSound(!s);
-      return !s;
-    });
+    const current = engine.current;
+    if (current) setSound(current.setSound(!current.sound));
   }
   function toggleSlow() {
     setSlow((s) => {
@@ -155,7 +152,8 @@ export function Match({ config, onChangeFighters }) {
       )}
       {opening && (
         <Faceoff
-          arenaName={arena.name}
+          key={fight.openingId}
+          arena={arena}
           fighters={[left, right]}
           paused={paused}
           onSkip={() => engine.current?.skipIntro()}
@@ -180,9 +178,9 @@ export function Match({ config, onChangeFighters }) {
           )}
         </div>
       )}
-      {!loading && !paused && !opening && (
-        <div className="quick-controls">
-          {slow && <span className="speed-indicator">½×</span>}
+      {!loading && !paused && (
+        <div className={opening ? "quick-controls faceoff-controls" : "quick-controls"}>
+          {slow && !opening && <span className="speed-indicator">½×</span>}
           <button
             onClick={toggleSound}
             aria-label={sound ? "Mute sound" : "Enable sound"}
@@ -215,7 +213,7 @@ export function Match({ config, onChangeFighters }) {
             <X size={22} />
           </button>
           <div className="pause-content">
-            <span className="pause-location">OPEN FIELD</span>
+            <span className="pause-location">{arena.name.toUpperCase()}</span>
             <h2 id="pause-title">PAUSED</h2>
             <button
               ref={resumeButton}
@@ -263,11 +261,12 @@ export function Match({ config, onChangeFighters }) {
     </main>
   );
 }
-function Faceoff({ arenaName, fighters, paused, onSkip }) {
+function Faceoff({ arena, fighters, paused, onSkip }) {
   const [left, right] = fighters;
   return (
     <section
       className={"faceoff " + (paused ? "animation-paused" : "")}
+      style={{ "--faceoff-duration": `${faceoffDuration}s` }}
       aria-label={`${left.name} versus ${right.name}`}
     >
       <div className="faceoff-art" aria-hidden="true">
@@ -290,9 +289,17 @@ function Faceoff({ arenaName, fighters, paused, onSkip }) {
         <span>{right.title}</span>
         <h1>{right.name}</h1>
       </div>
-      <div className="stage-title">
-        {arenaName}
-        <span>EXHIBITION MATCH</span>
+      <div className="faceoff-caption">
+        <div className="faceoff-credits">
+          <FaceoffCredit label="Faceoff music" track={faceoffTrack} />
+          {arena.soundtracks[0] && (
+            <FaceoffCredit label="Arena music" track={arena.soundtracks[0]} />
+          )}
+        </div>
+        <div className="stage-title">
+          {arena.name}
+          <span>EXHIBITION MATCH</span>
+        </div>
       </div>
       <button
         className="skip-intro"
@@ -303,6 +310,14 @@ function Faceoff({ arenaName, fighters, paused, onSkip }) {
       </button>
       <div className="intro-progress" />
     </section>
+  );
+}
+function FaceoffCredit({ label, track }) {
+  return (
+    <p className="faceoff-credit">
+      <strong>{label}</strong>
+      <span>{track.title} · {track.creator} · {track.licenseName}</span>
+    </p>
   );
 }
 function FighterHUD({ side, fighter, hp, wins }) {

@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ArrowRight, Check, Shuffle } from "lucide-react";
-import { defaultArena } from "./arenas.js";
+import { defaultArena } from "./arenas/index.js";
 import { fighterIds, roster } from "./fighters/roster.js";
 
 const sides = ["Left", "Right"];
@@ -78,6 +78,7 @@ export function FighterSelect({ picks, onPick, onRandom, onContinue }) {
       </main>
       <footer className="selection-footer">
         <span>Fictional fights. Political satire.</span>
+        <a href="#music-credits">Music Credits</a>
         <a href="terms.html">Terms &amp; Conditions</a>
       </footer>
     </div>

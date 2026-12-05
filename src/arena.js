@@ -1,9 +1,15 @@
 import * as THREE from "three";
-import { getArena } from "./arenas.js";
+import { getArena } from "./arenas/index.js";
 import { controlExhibitionFighter } from "./exhibition-ai.js";
-import { faceoffBackground } from "./faceoff.js";
+import {
+  faceoffBackground,
+  faceoffDuration,
+  faceoffFade,
+  faceoffTrack,
+} from "./faceoff.js";
 import { randomBetween as rand } from "./fighters/fighter.js";
 import { roster } from "./fighters/roster.js";
+import { MatchMusic } from "./match-music.js";
 
 function mesh(geo, mat, parent, x = 0, y = 0, z = 0) {
   const m = new THREE.Mesh(geo, mat);
@@ -17,7 +23,9 @@ function loadArtwork(url) {
     image.onload = resolve;
     image.onerror = () =>
       reject(
-        new Error("The scene artwork could not load. Try starting the match again."),
+        new Error(
+          "The scene artwork could not load. Try starting the match again.",
+        ),
       );
     image.src = url;
   });
@@ -35,6 +43,9 @@ export class Arena {
     this.speed = 1;
     this.cameraMode = "Broadcast";
     this.sound = false;
+    this.arena = getArena(arenaId);
+    this.music = new MatchMusic();
+    this.openingId = 0;
     this.particles = [];
     this.elapsed = 0;
     this.shake = 0;
@@ -56,7 +67,10 @@ export class Arena {
     this.camera.position.set(0, 4.5, 12.7);
     const LeftFighter = roster[leftFighterId];
     const RightFighter = roster[rightFighterId];
-    this.fighters = [new LeftFighter(this.scene, 0), new RightFighter(this.scene, 1)];
+    this.fighters = [
+      new LeftFighter(this.scene, 0),
+      new RightFighter(this.scene, 1),
+    ];
     this.resize = () => {
       const w = container.clientWidth,
         h = container.clientHeight;
@@ -79,7 +93,7 @@ export class Arena {
     this.log = "Loading fighter artwork…";
     this.publish();
     const artwork = [
-      getArena(arenaId).image,
+      this.arena.image,
       faceoffBackground,
       ...this.fighters.map((fighter) => fighter.profile.portrait),
     ];
@@ -117,10 +131,19 @@ export class Arena {
     this.phase = "faceoff";
     this.phaseTime = 0;
     this.banner = "";
+    this.openingId++;
+    this.arenaMusicStarted = false;
+    this.last = performance.now();
+    this.music.preload(this.arena.soundtracks);
+    this.music.play([faceoffTrack]);
+    this.music.fadeOut(faceoffFade, faceoffDuration);
+    this.syncMusic();
     this.publish();
   }
   skipIntro() {
     if (this.phase === "faceoff") {
+      this.last = performance.now();
+      this.music.fadeOut(faceoffFade);
       this.newRound();
       this.publish();
     }
@@ -133,14 +156,50 @@ export class Arena {
     this.banner = `ROUND ${this.round}`;
   }
   setSound(on) {
-    this.sound = on;
-    if (on) {
-      this.audio ??= new (window.AudioContext || window.webkitAudioContext)();
-      this.audio.resume();
+    this.sound = false;
+    const AudioContext = window.AudioContext || window.webkitAudioContext;
+    if (on && AudioContext) {
+      try {
+        this.audio ??= new AudioContext();
+        this.sound = true;
+        this.audio.resume().catch(() => {});
+      } catch {
+        this.sound = false;
+      }
+    }
+    this.syncMusic();
+    return this.sound;
+  }
+  setPaused(paused) {
+    this.paused = paused;
+    this.last = performance.now();
+    this.syncMusic();
+  }
+  syncMusic() {
+    this.music.setOutput(this.audio, this.sound && !this.paused);
+    const firstTrack = this.arena.soundtracks[0];
+    if (this.sound && firstTrack) this.music.getBuffer(firstTrack.url);
+  }
+  updateFaceoff() {
+    if (this.phaseTime >= faceoffDuration) {
+      this.music.stop();
+      this.newRound();
+      this.publish();
+    }
+  }
+  startFight() {
+    this.phase = "fight";
+    this.phaseTime = 0;
+    this.banner = "";
+    this.log = "The bell rings. Both AIs are looking for an opening.";
+    this.tone("bell");
+    if (!this.arenaMusicStarted) {
+      this.arenaMusicStarted = true;
+      this.music.play(this.arena.soundtracks, 0.5);
     }
   }
   tone(type) {
-    if (!this.sound || !this.audio) return;
+    if (!this.sound || this.paused || this.audio?.state !== "running") return;
     const ctx = this.audio,
       osc = ctx.createOscillator(),
       gain = ctx.createGain();
@@ -167,6 +226,7 @@ export class Arena {
       round: this.round,
       time: this.time,
       phase: this.phase,
+      openingId: this.openingId,
       banner: this.banner,
       hits: [...this.hits],
       attacks: [...this.attacks],
@@ -262,33 +322,30 @@ export class Arena {
       return;
     }
     this.hits[fighter.slot]++;
-    const suffix = fighter.combo > 1 ? ` — ${fighter.combo} clean hits in a row!` : ".";
+    const suffix =
+      fighter.combo > 1 ? ` — ${fighter.combo} clean hits in a row!` : ".";
     this.log = `${fighter.profile.shortName} lands ${move.name.toLowerCase()}${suffix}`;
   }
 
   frame(now) {
     if (this.disposed) return;
     this.raf = requestAnimationFrame(this.frame);
+    const realDt = Math.max(0, (now - this.last) / 1000);
     const dt =
-      Math.min((now - this.last) / 1000, 0.05) *
+      Math.min(realDt, 0.05) *
       (this.phase === "fight" ? this.speed : 1);
     this.last = now;
     const frozen = this.hitStop > 0;
     if (frozen && !this.paused) this.hitStop = Math.max(0, this.hitStop - dt);
     if (!this.paused && !frozen) {
       this.elapsed += dt;
-      this.phaseTime += dt;
+      this.phaseTime += this.phase === "faceoff" ? realDt : dt;
+      this.music.advance(realDt);
       if (this.phase === "faceoff") {
-        if (this.phaseTime > 3.8) this.newRound();
+        this.updateFaceoff();
       } else if (this.phase === "intro") {
         this.banner = this.phaseTime < 1.05 ? `ROUND ${this.round}` : "FIGHT";
-        if (this.phaseTime > 1.9) {
-          this.phase = "fight";
-          this.phaseTime = 0;
-          this.banner = "";
-          this.log = "The bell rings. Both AIs are looking for an opening.";
-          this.tone("bell");
-        }
+        if (this.phaseTime > 1.9) this.startFight();
       } else if (this.phase === "fight") {
         this.time = Math.max(0, this.time - dt);
         // Alternate evaluation order so neither side receives a persistent first-move advantage.
@@ -315,6 +372,7 @@ export class Arena {
       } else if (this.phase === "roundEnd" && this.phaseTime > 3.5) {
         if (this.wins.some((w) => w >= 2)) {
           this.phase = "matchEnd";
+          this.music.stop();
           const winner = this.fighters[this.roundWinner];
           this.banner = `${winner.profile.shortName.toUpperCase()} WINS`;
           this.log = "That’s the match. Run it back for a new showdown.";
@@ -368,6 +426,7 @@ export class Arena {
   }
   dispose() {
     this.disposed = true;
+    this.music.stop();
     cancelAnimationFrame(this.raf);
     this.observer.disconnect();
     for (const fighter of this.fighters) fighter.dispose();
@@ -384,6 +443,6 @@ export class Arena {
     });
     this.renderer.dispose();
     this.renderer.domElement.remove();
-    this.audio?.close();
+    this.audio?.close().catch(() => {});
   }
 }

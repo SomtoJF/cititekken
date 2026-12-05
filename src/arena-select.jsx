@@ -1,6 +1,6 @@
 import React, { useState } from "react";
 import { ArrowLeft, Play } from "lucide-react";
-import { arenas, defaultArena } from "./arenas.js";
+import { arenas, defaultArena } from "./arenas/index.js";
 
 export function ArenaSelect({ onBack, onStart }) {
   const [selected, setSelected] = useState(defaultArena);

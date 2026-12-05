@@ -1,9 +1,10 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { createRoot } from "react-dom/client";
 import { ArenaSelect } from "./arena-select.jsx";
 import { FighterSelect } from "./fighter-select.jsx";
 import { fighterIds } from "./fighters/roster.js";
 import { Match } from "./match.jsx";
+import { MusicCredits } from "./music-credits.jsx";
 import "@fontsource/barlow/400.css";
 import "@fontsource/barlow/600.css";
 import "@fontsource/barlow-condensed/500.css";
@@ -15,6 +16,13 @@ function App() {
   const [picks, setPicks] = useState(["", ""]);
   const [selectingArena, setSelectingArena] = useState(false);
   const [match, setMatch] = useState(null);
+  const [showCredits, setShowCredits] = useState(() => location.hash === "#music-credits");
+
+  useEffect(() => {
+    const onHashChange = () => setShowCredits(location.hash === "#music-credits");
+    window.addEventListener("hashchange", onHashChange);
+    return () => window.removeEventListener("hashchange", onHashChange);
+  }, []);
 
   function pickFighter(slot, id) {
     setPicks((previous) => {
@@ -49,6 +57,8 @@ function App() {
       <ArenaSelect onBack={() => setSelectingArena(false)} onStart={startMatch} />
     );
   }
+
+  if (showCredits) return <MusicCredits />;
 
   return (
     <FighterSelect

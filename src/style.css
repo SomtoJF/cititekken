@@ -267,6 +267,7 @@ button:disabled {
   transform: translateY(-2px);
 }
 .faceoff {
+  --stage-bottom: 5%;
   position: absolute;
   inset: 0;
   z-index: 4;
@@ -276,7 +277,7 @@ button:disabled {
 .faceoff-art {
   position: absolute;
   inset: 0;
-  animation: faceoff-in 3.8s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: faceoff-in var(--faceoff-duration) cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 .faceoff-background {
   position: absolute;
@@ -337,7 +338,7 @@ button:disabled {
 }
 .contender {
   position: absolute;
-  bottom: 17%;
+  bottom: max(17%, calc(var(--stage-bottom) + 114px));
   max-width: 44%;
   text-shadow: 0 4px 18px #000;
 }
@@ -360,12 +361,36 @@ button:disabled {
   margin: 9px 0 0;
   letter-spacing: -0.02em;
 }
-.stage-title {
+.faceoff-caption {
   position: absolute;
+  bottom: var(--stage-bottom);
   left: 50%;
-  bottom: 5%;
+  width: min(94%, 440px);
   transform: translateX(-50%);
   text-align: center;
+}
+.faceoff-credits {
+  display: grid;
+  gap: 4px;
+  margin-bottom: 8px;
+  animation: faceoff-credits var(--faceoff-duration) both;
+}
+.faceoff-credit {
+  margin: 0;
+  padding: 5px 12px;
+  background: linear-gradient(90deg, transparent, #04100fe8 18%, #04100ff5 50%, #04100fe8 82%, transparent);
+  color: #fff6e4;
+  font: 400 clamp(10px, 2.8vw, 13px)/1.25 "Barlow", sans-serif;
+}
+.faceoff-credit strong {
+  margin-right: 0.55em;
+  color: var(--gold);
+}
+@keyframes faceoff-credits {
+  0%, 100% { opacity: 0; }
+  10%, 90% { opacity: 1; }
+}
+.stage-title {
   font: 600 22px "Barlow Condensed";
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -401,11 +426,16 @@ button:disabled {
   height: 3px;
   background: #f7d991;
   transform-origin: left;
-  animation: intro-progress 3.8s linear forwards;
+  animation: intro-progress var(--faceoff-duration) linear forwards;
   width: 100%;
 }
 .animation-paused * {
   animation-play-state: paused !important;
+}
+.quick-controls.faceoff-controls {
+  z-index: 5;
+  top: max(18px, env(safe-area-inset-top));
+  bottom: auto;
 }
 .pause-screen {
   position: absolute;
@@ -663,9 +693,8 @@ button:disabled {
     font-size: clamp(68px, 20vw, 100px);
     -webkit-text-stroke: 1px #fff1bd;
   }
-  .contender {
-    bottom: 34%;
-  }
+  .faceoff { --stage-bottom: max(12%, 56px); }
+  .contender { bottom: max(34%, calc(var(--stage-bottom) + 108px)); }
   .contender h1 {
     font-size: 43px;
   }
@@ -674,7 +703,6 @@ button:disabled {
     letter-spacing: 0.12em;
   }
   .stage-title {
-    bottom: 12%;
     font-size: 19px;
   }
   .skip-intro {
@@ -759,7 +787,7 @@ button:disabled {
     font-size: 16px;
   }
   .contender {
-    bottom: 18%;
+    bottom: max(18%, calc(var(--stage-bottom) + 108px));
   }
 }
 @media (prefers-reduced-motion: reduce) {
@@ -1000,6 +1028,38 @@ button:disabled {
 .selection-footer a:focus-visible {
   outline: 2px solid var(--gold);
   outline-offset: 4px;
+}
+.music-credits {
+  max-width: 42rem;
+  max-height: 100dvh;
+  overflow: auto;
+  margin-inline: auto;
+  padding: clamp(24px, 7vw, 64px) 20px;
+  line-height: 1.5;
+}
+.music-credits h1 {
+  margin: 20px 0;
+  font: 800 clamp(36px, 8vw, 56px)/1 "Barlow Condensed";
+}
+.music-credits h2 {
+  margin: 0 0 8px;
+  font-size: 1.125rem;
+}
+.music-credits section + section,
+.music-credits li + li {
+  margin-top: 24px;
+}
+.music-credits ul {
+  padding: 0;
+  margin: 0;
+  list-style: none;
+}
+.music-credits p {
+  margin: 0;
+}
+.music-credits a {
+  color: var(--gold);
+  text-underline-offset: 0.2em;
 }
 
 .arena-select {
