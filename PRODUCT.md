@@ -5,7 +5,7 @@ web
 ## Stack
 React, requested by the user; Three.js for real-time 3D.
 ## Purpose
-A spectator watches AI-controlled, stylized fictional versions of Tinubu and Peter Obi fight in an arcade fighting game inspired by Tekken. No player combat controls are needed.
+A spectator chooses two distinct fighters from a roster of fictional versions of Tinubu, Peter Obi, Sowore, Geh Geh, and Portable, then watches the AI-controlled match. No player combat controls are needed.
 ## Constraints
 Clearly fictional political satire. Original generated character artwork and procedural environment, no copied game assets. Automatically running fights, rounds, health and spectator controls.
 ## Open decisions
