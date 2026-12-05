@@ -8,7 +8,7 @@ npm run dev
 ```
 Open the Vite URL, choose two fighters or use Pick random, then select Watch Fight. A short face-off introduces the match, followed by automatic combat. Skip Intro jumps to round one.
 
-The game fills the screen. Use the bottom-right pause button, Space or Escape to open the pause menu. Resume, restart, sound, slow motion and fullscreen are available there; sound also has a small in-fight toggle. Matches are first to two round wins. Use Run it back for a rematch or Change fighters to return to selection.
+The game fills the screen. Use the bottom-right pause button, Space or Escape to open the pause menu. Resume, restart, sound, slow motion and fullscreen are available there. The fighter-select sound button shares the same setting, which is saved across page loads. Matches are first to two round wins. Use Run it back for a rematch or Change fighters to return to selection.
 
 ## Build
 ```sh
@@ -26,3 +26,7 @@ Combat uses probabilistic rule-based AI (distance, reach, guard, cooldowns, hit 
 - src/arena.js: simulation, round flow and WebGL rendering.
 - src/fighters/: shared fighter behavior, character subclasses, and roster.
 - public/fighters/PROVENANCE.md and public/scene/PROVENANCE.md: artwork provenance.
+
+## Fighter assets
+
+Store each fighter's combat atlas and name announcement in `public/fighters/<id>/` as `atlas.webp` and `announcement.opus`. Set the `atlas` and `announcement` URLs on the fighter's static profile. Encode announcements with `ffmpeg -i input.mp3 -ac 1 -c:a libopus -b:a 48k announcement.opus`.

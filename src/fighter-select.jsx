@@ -1,5 +1,6 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { ArrowRight, Check, Shuffle } from "lucide-react";
+import { ArrowRight, Check, Shuffle, Volume2, VolumeX } from "lucide-react";
+import { fightAnnouncement } from "./announcer.js";
 import { ArenaSelect } from "./arena-select.jsx";
 import { defaultArena } from "./arenas/index.js";
 import { fighterIds, roster } from "./fighters/roster.js";
@@ -8,7 +9,9 @@ import { Kbd, KbdGroup } from "./components/ui/kbd.jsx";
 const sides = ["P1", "P2"];
 const rosterColumns = 3;
 
-export function FighterSelect({ picks, onChangePicks, onStart }) {
+export function FighterSelect({
+  picks, onChangePicks, onStart, announcer, soundEnabled, onSoundChange,
+}) {
   const [selectingArena, setSelectingArena] = useState(false);
   const [arenaId, setArenaId] = useState(defaultArena.id);
   const [cursor, setCursor] = useState(() => fighterIds.find((id) => !picks.includes(id)));
@@ -17,6 +20,20 @@ export function FighterSelect({ picks, onChangePicks, onStart }) {
   const continueButton = useRef(null);
   const activeSide = picks.findIndex((id) => !id);
   const canStart = activeSide === -1;
+
+  useEffect(() => {
+    announcer.preload([
+      ...fighterIds.map((id) => roster[id].profile.announcement),
+      fightAnnouncement,
+    ]);
+    return () => announcer.stop();
+  }, [announcer]);
+
+  function announce(ids) {
+    if (!soundEnabled) return;
+    announcer.unlock();
+    announcer.enqueue(ids.map((id) => roster[id].profile.announcement));
+  }
 
   function focusCard(id) {
     fighterPanel.current
@@ -41,6 +58,7 @@ export function FighterSelect({ picks, onChangePicks, onStart }) {
     const next = [...picks];
     next[activeSide] = id;
     onChangePicks(next);
+    announce([id]);
     if (activeSide === 0) {
       const index = fighterIds.indexOf(id);
       setCursor(fighterIds[(index + 1) % fighterIds.length]);
@@ -50,6 +68,7 @@ export function FighterSelect({ picks, onChangePicks, onStart }) {
   function undoPick() {
     const side = canStart ? 1 : activeSide - 1;
     if (side < 0) return;
+    announcer.stop();
     const next = [...picks];
     setCursor(next[side]);
     next[side] = "";
@@ -61,6 +80,13 @@ export function FighterSelect({ picks, onChangePicks, onStart }) {
     const remaining = fighterIds.filter((id) => id !== left);
     const right = remaining[Math.floor(Math.random() * remaining.length)];
     onChangePicks([left, right]);
+    announcer.stop();
+    announce([left, right]);
+  }
+
+  function continueToArena() {
+    announcer.stop();
+    setSelectingArena(true);
   }
 
   useEffect(() => {
@@ -83,7 +109,7 @@ export function FighterSelect({ picks, onChangePicks, onStart }) {
         if (control && !control.matches("[data-fighter]")) return;
         event.preventDefault();
         if (selectingArena) onStart(arenaId);
-        else if (canStart) setSelectingArena(true);
+        else if (canStart) continueToArena();
         else lockFighter(cursor);
         return;
       }
@@ -146,13 +172,22 @@ export function FighterSelect({ picks, onChangePicks, onStart }) {
               })}
             </ul>
             <div className="selection-actions">
+              <button
+                type="button"
+                className="secondary-action"
+                aria-label={soundEnabled ? "Mute sound" : "Enable sound"}
+                title={soundEnabled ? "Mute sound" : "Enable sound"}
+                onClick={() => onSoundChange(!soundEnabled)}
+              >
+                {soundEnabled ? <Volume2 size={19} aria-hidden="true" /> : <VolumeX size={19} aria-hidden="true" />}
+              </button>
               <button className="secondary-action" onClick={pickRandom} disabled={fighterIds.length < 2}>
                 <Shuffle size={18} aria-hidden="true" /> Pick random
               </button>
               <button
                 ref={continueButton}
                 className="action-button"
-                onClick={() => setSelectingArena(true)}
+                onClick={continueToArena}
                 disabled={!canStart}
               >
                 Select Arena <ArrowRight size={18} aria-hidden="true" />

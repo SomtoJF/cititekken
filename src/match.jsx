@@ -23,7 +23,7 @@ const initialFight = {
   banner: "",
   move: ["READY", "READY"],
 };
-export function Match({ config, onChangeFighters }) {
+export function Match({ config, announcer, soundEnabled, onSoundChange, onChangeFighters }) {
   const arena = getArena(config.arenaId);
   const left = roster[config.leftFighterId].profile;
   const right = roster[config.rightFighterId].profile;
@@ -34,13 +34,12 @@ export function Match({ config, onChangeFighters }) {
     pauseButton = useRef(null);
   const [fight, setFight] = useState(initialFight),
     [paused, setPaused] = useState(false),
-    [sound, setSound] = useState(false),
     [slow, setSlow] = useState(false),
     [error, setError] = useState("");
   useEffect(() => {
     matchScreen.current?.focus();
     try {
-      engine.current = new Arena(mount.current, config, setFight, setError);
+      engine.current = new Arena(mount.current, config, announcer, setFight, setError);
     } catch {
       setError(
         "The arena could not start. Enable hardware acceleration and try again.",
@@ -50,7 +49,10 @@ export function Match({ config, onChangeFighters }) {
       engine.current?.dispose();
       engine.current = null;
     };
-  }, [config]);
+  }, [config, announcer]);
+  useEffect(() => {
+    engine.current?.setSound(soundEnabled);
+  }, [config, announcer, soundEnabled]);
   function togglePause() {
     const current = engine.current;
     if (!current?.ready) return;
@@ -60,10 +62,6 @@ export function Match({ config, onChangeFighters }) {
   function rematch() {
     engine.current?.reset();
     setPaused(false);
-  }
-  function toggleSound() {
-    const current = engine.current;
-    if (current) setSound(current.setSound(!current.sound));
   }
   function toggleSlow() {
     setSlow((s) => {
@@ -182,13 +180,6 @@ export function Match({ config, onChangeFighters }) {
         <div className={opening ? "quick-controls faceoff-controls" : "quick-controls"}>
           {slow && !opening && <span className="speed-indicator">½×</span>}
           <button
-            onClick={toggleSound}
-            aria-label={sound ? "Mute sound" : "Enable sound"}
-            title={sound ? "Mute" : "Sound"}
-          >
-            {sound ? <Volume2 size={19} /> : <VolumeX size={19} />}
-          </button>
-          <button
             ref={pauseButton}
             onClick={togglePause}
             aria-label="Pause fight"
@@ -232,9 +223,9 @@ export function Match({ config, onChangeFighters }) {
               </button>
             </div>
             <div className="pause-settings">
-              <button onClick={toggleSound} aria-pressed={sound}>
-                {sound ? <Volume2 size={20} /> : <VolumeX size={20} />}
-                <span>Sound {sound ? "on" : "off"}</span>
+              <button onClick={() => onSoundChange(!soundEnabled)} aria-pressed={soundEnabled}>
+                {soundEnabled ? <Volume2 size={20} /> : <VolumeX size={20} />}
+                <span>Sound {soundEnabled ? "on" : "off"}</span>
               </button>
               <button onClick={toggleSlow} aria-pressed={slow}>
                 <b>½×</b>

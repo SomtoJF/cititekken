@@ -8,7 +8,8 @@ export class Tinubu extends Fighter {
     shortName: "Tinubu",
     title: "The Jagaban",
     portrait: "/faceoff/fighters/tinubu.png",
-    atlas: "/fighters/tinubu-atlas.webp",
+    atlas: "/fighters/tinubu/atlas.webp",
+    announcement: "/fighters/tinubu/announcement.opus",
     atlasLayout: {
       columns: 4,
       rows: 4,
