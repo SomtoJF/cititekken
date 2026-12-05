@@ -8,7 +8,7 @@ export class Obi extends Fighter {
     shortName: "Obi",
     title: "The Challenger",
     portrait: "/faceoff/fighters/obi.png",
-    atlas: "/fighters/obi-atlas.png",
+    atlas: "/fighters/obi-atlas.webp",
     atlasLayout: { columns: 4, rows: 4, sheetWidth: 1024 },
     avatarTop: -23,
     atlasDirection: -1,

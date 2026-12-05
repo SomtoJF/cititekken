@@ -8,7 +8,7 @@ export class Portable extends Fighter {
     shortName: "Portable",
     title: "Zazuu",
     portrait: "/faceoff/fighters/portable.png",
-    atlas: "/fighters/portable-atlas.png",
+    atlas: "/fighters/portable-atlas.webp",
     atlasLayout: { columns: 4, rows: 4, sheetWidth: 1024 },
     avatarTop: -23,
     atlasDirection: 1,

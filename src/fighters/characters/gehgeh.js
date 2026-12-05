@@ -8,7 +8,7 @@ export class GehGeh extends Fighter {
     shortName: "Geh Geh",
     title: "The Professor",
     portrait: "/faceoff/fighters/gehgeh.png",
-    atlas: "/fighters/gehgeh-atlas.png",
+    atlas: "/fighters/gehgeh-atlas.webp",
     atlasLayout: { columns: 4, rows: 4, sheetWidth: 1024 },
     avatarTop: -35,
     atlasDirection: 1,
