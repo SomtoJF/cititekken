@@ -1,3 +1,11 @@
+@layer theme, base, components, utilities;
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+
+@theme {
+  --font-display: "Barlow Condensed", sans-serif;
+}
+
 :root {
   font-family: "Barlow", sans-serif;
   color: #fff6e4;
@@ -1029,39 +1037,6 @@ button:disabled {
   outline: 2px solid var(--gold);
   outline-offset: 4px;
 }
-.music-credits {
-  max-width: 42rem;
-  max-height: 100dvh;
-  overflow: auto;
-  margin-inline: auto;
-  padding: clamp(24px, 7vw, 64px) 20px;
-  line-height: 1.5;
-}
-.music-credits h1 {
-  margin: 20px 0;
-  font: 800 clamp(36px, 8vw, 56px)/1 "Barlow Condensed";
-}
-.music-credits h2 {
-  margin: 0 0 8px;
-  font-size: 1.125rem;
-}
-.music-credits section + section,
-.music-credits li + li {
-  margin-top: 24px;
-}
-.music-credits ul {
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-.music-credits p {
-  margin: 0;
-}
-.music-credits a {
-  color: var(--gold);
-  text-underline-offset: 0.2em;
-}
-
 .arena-select {
   display: grid;
   overflow: auto;
