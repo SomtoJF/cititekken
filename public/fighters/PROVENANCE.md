@@ -8,6 +8,8 @@ All five combat pose atlases ship as lossless WebP with their original RGBA pixe
 
 - `tinubu/atlas.webp` and `obi/atlas.webp` are 1024 × 1536 RGBA combat pose atlases with a 4 × 4 grid.
 
+All five face-off portraits ship as lossless WebP with the original RGBA pixels. The source PNGs and their metadata are preserved in Git history.
+
 ## Art direction
 Recognizable older Nigerian political figures interpreted as powerful, realistic-proportioned fighting game characters. Detailed painted skin, muscular anatomy, embroidered clothing, dramatic warm lighting. Tinubu: green fila cap with cream infinity embroidery, round glasses, emerald/gold sleeveless agbada-inspired tunic, dark trousers and leather wraps. Obi: rectangular glasses, close-cropped hair, fitted charcoal senator-style tunic with silver embroidery, wrapped hands and combat boots.
 
@@ -22,7 +24,7 @@ Generated as individual atlas images, followed by an image-generation editing pa
 ## Sowore and Geh Geh
 
 - `sowore/atlas.webp` and `gehgeh/atlas.webp` use the same 1024 × 1536 RGBA layout and frame order. The poses were packed into fixed cells with a shared ground line and transparent gutters.
-- `../faceoff/fighters/sowore.png` and `../faceoff/fighters/gehgeh.png` are original 1182 × 1330 transparent portraits also used on the roster cards. Sowore's portrait uses transparent side padding to match the existing face-off framing.
+- `../faceoff/fighters/sowore.webp` and `../faceoff/fighters/gehgeh.webp` are original 1182 × 1330 transparent portraits also used on the roster cards. Sowore's portrait uses transparent side padding to match the existing face-off framing.
 - Both characters were generated with the built-in OpenAI ImageGen tool. Public likeness references were used for inspiration. [Sowore in Premium Times](https://opinion.premiumtimesng.com/2019/12/11/omoyele-sowore-portrait-of-a-life-in-protest-by-reuben-abati/), [Geh Geh in Legit.ng](https://www.legit.ng/entertainment/celebrities/1670317-comedian-gehgeh-clears-air-jokes-women-funny-confession/).
 
 ### Portrait prompts
@@ -83,7 +85,7 @@ Edit the two isolated full-body Geh Geh fighters into narrower, perspective-fore
 
 ## Portable
 
-- `portable/atlas.webp` uses the 1024 × 1536 RGBA layout and the same 16-pose frame order. The generated poses were packed into fixed cells with transparent gutters and a shared ground line. `../faceoff/fighters/portable.png` is an original 1182 × 1330 transparent portrait shared by the face-off and roster.
+- `portable/atlas.webp` uses the 1024 × 1536 RGBA layout and the same 16-pose frame order. The generated poses were packed into fixed cells with transparent gutters and a shared ground line. `../faceoff/fighters/portable.webp` is an original 1182 × 1330 transparent portrait shared by the face-off and roster.
 - Both assets were created using built-in OpenAI ImageGen. The public photo supplied facial likeness and hair inspiration. The fictional quilted vest, petrol teal panels, orange piping, and wrapped hands were designed for Aso Arena. [Portable visual reference](https://www.thisdaylive.com/2025/02/22/portable-and-his-many-controversies/)
 
 ### Portrait prompt

@@ -7,7 +7,7 @@ export class Sowore extends Fighter {
     name: "Sowore",
     shortName: "Sowore",
     title: "The Activist",
-    portrait: "/faceoff/fighters/sowore.png",
+    portrait: "/faceoff/fighters/sowore.webp",
     atlas: "/fighters/sowore/atlas.webp",
     announcement: "/fighters/sowore/announcement.opus",
     atlasLayout: { columns: 4, rows: 4, sheetWidth: 1024 },
