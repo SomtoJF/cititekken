@@ -1,3 +1,5 @@
+import { SpecialField } from "./fighters/specials.js";
+import { SpecialArt } from "./special-art.js";
 import * as THREE from "three";
 import { fightAnnouncement } from "./announcer.js";
 import { getArena } from "./arenas/index.js";
@@ -44,6 +46,7 @@ export class Arena {
     this.music = new MatchMusic();
     this.openingId = 0;
     this.particles = [];
+    this.field = new SpecialField();
     this.elapsed = 0;
     this.shake = 0;
     this.disposed = false;
@@ -60,6 +63,7 @@ export class Arena {
     this.renderer.toneMapping = THREE.ACESFilmicToneMapping;
     this.renderer.toneMappingExposure = 1.25;
     container.appendChild(this.renderer.domElement);
+    this.specialArt = new SpecialArt(container);
     this.camera = new THREE.PerspectiveCamera(37, 1, 0.1, 140);
     const LeftFighter = roster[leftFighterId];
     const RightFighter = roster[rightFighterId];
@@ -68,6 +72,7 @@ export class Arena {
       const w = container.clientWidth,
         h = container.clientHeight;
       this.renderer.setSize(w, h);
+      this.specialArt.resize(w, h);
       this.camera.aspect = Math.max(w, 1) / Math.max(h, 1);
       this.camera.updateProjectionMatrix();
       const halfFov = THREE.MathUtils.degToRad(this.camera.fov / 2);
@@ -146,6 +151,7 @@ export class Arena {
     }
   }
   newRound() {
+    this.field = new SpecialField();
     this.playerControls.clear();
     for (const fighter of this.fighters) fighter.resetRound();
     this.time = 60;
@@ -223,6 +229,7 @@ export class Arena {
         count: f.combo || (f.fade ? f.lastCombo : 0),
         opacity: f.combo ? 1 : Math.min(1, f.fade / 9),
       })),
+      cooldowns: this.fighters.map((f) => f.specialCooldown),
       hp: this.fighters.map((f) => Math.max(0, f.hp)),
       wins: [...this.wins],
       round: this.round,
@@ -306,7 +313,7 @@ export class Arena {
     player.advance(cpu);
     cpu.advance(player);
     if (this.playerControls.update(player, cpu)) this.attacks[0]++;
-    if (controlExhibitionFighter(cpu, player)) this.attacks[1]++;
+    if (controlExhibitionFighter(cpu, player, this.field.shots)) this.attacks[1]++;
 
     player.advanceDash(cpu);
     cpu.advanceDash(player);
@@ -319,10 +326,14 @@ export class Arena {
       if (impact) this.presentAttack(fighter, opponent, impact);
       if (!opponent.hp) break;
     }
+    this.field.advance((...args) => this.presentAttack(...args));
+    this.field.release(player, cpu);
+    this.field.release(cpu, player);
     if (this.time <= 0 || !player.hp || !cpu.hp) this.endRound();
   }
 
   endRound() {
+    this.field = new SpecialField();
     const [player, opponent] = this.fighters;
     const winner = player.hp === opponent.hp ? -1 : player.hp > opponent.hp ? 0 : 1;
     if (winner >= 0) this.wins[winner]++;
@@ -372,6 +383,7 @@ export class Arena {
     }
     this.updateCamera();
     this.renderer.render(this.scene, this.camera);
+    this.specialArt.draw(this.field, this.camera);
     if (
       this.fighters.some((f) => f.fade > 0 && f.fade <= 9) ||
       now - (this.lastPublish || 0) > 90
@@ -465,6 +477,7 @@ export class Arena {
         }
       }
     });
+    this.specialArt.canvas.remove();
     this.renderer.dispose();
     this.renderer.domElement.remove();
   }

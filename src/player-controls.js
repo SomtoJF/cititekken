@@ -1,3 +1,5 @@
+import { specialMove } from "./fighters/specials.js";
+
 const keys = {
   ArrowLeft: "left",
   KeyA: "left",
@@ -11,6 +13,7 @@ const keys = {
   KeyI: "cross",
   KeyK: "front-kick",
   KeyL: "roundhouse",
+  KeyU: "special",
   KeyO: "block",
 };
 
@@ -84,7 +87,10 @@ export class PlayerControls {
         fighter[action](input.sign || sign);
       } else {
         const id = attackFor(action, down, input.sign > 0, fighter.flight);
-        const move = fighter.moveset.find((move) => move.id === id);
+        const move =
+          action === "special"
+            ? specialMove(fighter, down)
+            : fighter.moveset.find((move) => move.id === id);
         if (!move || !fighter.canStart(move)) continue;
         fighter.startAttack(move);
       }

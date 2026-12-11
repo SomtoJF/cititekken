@@ -17,6 +17,7 @@ export class Combatant {
     this.age = this.stun = this.combo = this.lastCombo = this.fade = 0;
     this.flight = this.move = null;
     this.cooldown = 24;
+    this.specialCooldown = 0;
     this.jabs = 0;
     this.aiHold = 0;
   }
@@ -71,6 +72,7 @@ export class Combatant {
   }
 
   canStart(move) {
+    if (move.special && this.specialCooldown) return false;
     if (move.air !== Boolean(this.flight) || this.flight?.attacked) return false;
     if (!this.busy) return true;
     return (
@@ -97,6 +99,7 @@ export class Combatant {
   advance(opponent) {
     this.age++;
     this.cooldown--;
+    if (this.specialCooldown) this.specialCooldown--;
     if (this.fade > 0) this.fade--;
     if (this.flight) this.advanceFlight(opponent);
     if (this.state === "hit" && --this.stun <= 0) {
@@ -114,7 +117,7 @@ export class Combatant {
     this.step(flight.distance / flight.duration, opponent);
     if (++flight.age < flight.duration) return;
     this.flight = null;
-    if (this.state !== "hit") this.recover();
+    if (this.state !== "hit" && !this.move?.special) this.recover();
   }
 
   endCombo() {
@@ -145,7 +148,7 @@ export class Combatant {
   resolve(opponent) {
     const move = this.move;
     if (
-      !move ||
+      !move || move.special ||
       this.resolved ||
       this.age < move.startup ||
       this.age >= move.startup + move.active
@@ -157,12 +160,16 @@ export class Combatant {
       return;
     }
     this.resolved = true;
+    return this.impact(opponent, move, y);
+  }
+
+  impact(opponent, move, y) {
     const blocked = opponent.state === "block";
     const scale = blocked ? 0.12 : Math.max(0.45, 1 - this.combo * 0.12);
     opponent.hp = Math.max(0, opponent.hp - move.damage * scale * (this.hp < 25 ? 1.2 : 1));
     if (blocked) this.endCombo();
     else {
-      this.confirmed = true;
+      if (!move.special) this.confirmed = true;
       this.combo++;
       this.fade = 0;
       if (move.id === "jab") this.jabs++;

@@ -11,6 +11,7 @@ export class Obi extends Fighter {
     atlas: "/fighters/obi/atlas.webp",
     announcement: "/fighters/obi/announcement.opus",
     atlasLayout: { columns: 4, rows: 4, sheetWidth: 1024 },
+    rig: { hip: 156, shoulderHeight: 107, kickShift: 42, floor: 369 },
     avatarTop: -23,
     atlasDirection: -1,
   };

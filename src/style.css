@@ -1158,6 +1158,7 @@ button:disabled {
 .selection-keys [data-slot="kbd-group"] {
   gap: 2px;
 }
+.pause-guide [data-slot="kbd"],
 .selection-keys [data-slot="kbd"] {
   display: inline-grid;
   place-items: center;
@@ -1323,4 +1324,56 @@ button:disabled {
 @keyframes combo-pulse {
   from { transform: scale(1.4) rotate(-5deg); }
   to { transform: scale(1); }
+}
+
+.fighter-hud { position: relative; min-width: 0; }
+.special-meter {
+  position: absolute;
+  right: 0;
+  margin-top: 6px;
+  width: min(42%, 112px);
+  background: #0b161cef;
+  color: #fff2c7;
+  text-align: center;
+  font: 700 12px/19px "Barlow Condensed", sans-serif;
+  letter-spacing: .05em;
+}
+.right .special-meter { left: 0; right: auto; }
+.special-meter span {
+  display: block;
+  position: absolute;
+  height: 100%;
+  background: #21664f;
+  border-bottom: 2px solid var(--green);
+}
+.right .special-meter span { right: 0; background: #79481f; border-color: var(--gold); }
+.special-meter b { position: relative; }
+.pause-content.move-list { width: min(680px, 92vw); }
+.move-list header {
+  position: sticky;
+  top: 0;
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  padding: 8px;
+  background: #0b181cfa;
+}
+.move-list h2 { margin: 0; font-size: 38px; }
+.move-list .signature {
+  background: #18372ee6;
+  padding: 14px;
+  font-size: 14px;
+  line-height: 1.35;
+}
+.signature p { margin: 0 0 6px; }
+.signature strong { color: #98efca; }
+.move-list dl div { align-items: center; }
+.move-list .combos { gap: 8px; }
+.combos h3 { grid-column: 1 / -1; }
+@media (max-width: 600px) {
+  .pause-guide { grid-template-columns: 1fr; }
+  .pause-content { max-width: 92vw; }
+  .fighter-heading h2 { font-size: min(5vw, 25px); }
+  .special-meter { width: 62%; font-size: 10px; }
+  .pause-secondary-actions button { padding-block: 10px; }
 }

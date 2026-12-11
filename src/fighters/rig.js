@@ -1,12 +1,10 @@
 import * as THREE from "three";
 
 const smooth = THREE.MathUtils.smoothstep;
-const floor = 365;
-const hip = 156;
 
 // Local coordinates face right. The artwork is sampled at its native
 // resolution, with joint weights shared by sheets in the same proportions.
-export function createRig(material) {
+export function createRig(material, { hip, shoulderHeight, floor }) {
   const geometry = new THREE.PlaneGeometry(256, 384, 48, 72);
   geometry.translate(0, floor - 192, 0);
   const sprite = new THREE.SkinnedMesh(geometry, material);
@@ -20,11 +18,11 @@ export function createRig(material) {
   }
   const pelvis = joint(sprite, 0, hip);
   const torso = joint(pelvis, 0, 0);
-  const shoulder = joint(torso, 0, 107);
+  const shoulder = joint(torso, 0, shoulderHeight);
   const front = joint(pelvis, 18, 0);
   const back = joint(pelvis, -18, 0);
-  const frontShin = joint(front, 0, -78);
-  const backShin = joint(back, 0, -78);
+  const frontShin = joint(front, 0, -hip / 2);
+  const backShin = joint(back, 0, -hip / 2);
   const kickingLeg = joint(pelvis, -46, 8);
   const indices = new THREE.Uint16BufferAttribute(
     new Uint16Array(geometry.attributes.position.count * 4),
@@ -50,7 +48,7 @@ export function createRig(material) {
         indices.setXYZW(i, 1, 7, 4, 0);
         weights.setXYZW(i, (1 - kick) * body, kick, (1 - kick) * (1 - body), 0);
       } else {
-        const upper = smooth(y, 118, 178);
+        const upper = smooth(y, hip - 38, hip + 22);
         const shin = 1 - smooth(y, 55, 105);
         const frontWeight = smooth(x, -22, 22);
         indices.setXYZW(i, 1, 2, 3, 4);

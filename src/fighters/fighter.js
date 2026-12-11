@@ -62,6 +62,7 @@ export class Fighter extends Combatant {
         toneMapped: false,
         side: THREE.DoubleSide,
       }),
+      this.profile.rig,
     );
     const { sprite } = this.rig;
     sprite.scale.set((this.direction * 2.8) / 256, 4.2 / 384, 1);
@@ -111,16 +112,22 @@ export class Fighter extends Combatant {
     });
     const flipped = this.profile.atlasDirection < 0;
     const inset = 0.003;
+    const bounds = this.profile.atlasLayout.frameBounds?.[cell];
+    const width = bounds?.width ?? 256;
+    const left = bounds?.leftOffset ?? 0;
+    this.sprite.scale?.setX((this.direction * 2.8 * width) / (256 * 256));
     texture.repeat.set(
-      ((flipped ? -1 : 1) * (1 - 2 * inset)) / columns,
+      ((flipped ? -1 : 1) * (width / 256 - 2 * inset)) / columns,
       (1 - 2 * inset) / rows,
     );
     texture.offset.set(
-      ((local % columns) + (flipped ? 1 - inset : inset)) / columns,
+      ((local % columns) + left / 256 + (flipped ? width / 256 - inset : inset)) / columns,
       1 - (Math.floor(local / columns) + 1 - inset) / rows,
     );
     this.sprite.material.map = texture;
-    this.pivot = pivots?.[local] ?? (cell === 8 ? 51 : 0);
+    this.pivot =
+      pivots?.[local] ??
+      width / 2 - (bounds?.pivot ?? 128) + (cell === 8 ? this.profile.rig.kickShift : 0);
   }
 
   animate(arena) {

@@ -11,6 +11,7 @@ export class Sowore extends Fighter {
     atlas: "/fighters/sowore/atlas.webp",
     announcement: "/fighters/sowore/announcement.opus",
     atlasLayout: { columns: 4, rows: 4, sheetWidth: 1024 },
+    rig: { hip: 151, shoulderHeight: 103, kickShift: 50, floor: 365 },
     avatarTop: -28,
     atlasDirection: 1,
   };

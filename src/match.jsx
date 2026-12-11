@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
   ArrowLeft,
+  List,
   Pause,
   Play,
   RotateCcw,
@@ -13,6 +14,7 @@ import { Arena } from "./arena.js";
 import { getArena } from "./arenas/index.js";
 import { Kbd } from "./components/ui/kbd.jsx";
 import { faceoffBackground, faceoffDuration, faceoffTrack } from "./faceoff.js";
+import { specials } from "./fighters/specials.js";
 import { roster } from "./fighters/roster.js";
 
 const initialFight = {
@@ -31,9 +33,12 @@ export function Match({ config, announcer, soundEnabled, onSoundChange, onChange
   const matchScreen = useRef(null);
   const mount = useRef(null),
     engine = useRef(null),
+    moveButton = useRef(null),
+    backButton = useRef(null),
     resumeButton = useRef(null),
     pauseButton = useRef(null);
   const [fight, setFight] = useState(initialFight),
+    [guide, setGuide] = useState(false),
     [paused, setPaused] = useState(false),
     [slow, setSlow] = useState(false),
     [error, setError] = useState("");
@@ -42,9 +47,7 @@ export function Match({ config, announcer, soundEnabled, onSoundChange, onChange
     try {
       engine.current = new Arena(mount.current, config, announcer, setFight, setError);
     } catch {
-      setError(
-        "The arena could not start. Enable hardware acceleration and try again.",
-      );
+      setError("The arena could not start. Enable hardware acceleration and try again.");
     }
     return () => {
       engine.current?.dispose();
@@ -79,18 +82,17 @@ export function Match({ config, announcer, soundEnabled, onSoundChange, onChange
       if (
         e.code === "Escape" ||
         (e.code === "Space" &&
-          !["BUTTON", "SELECT", "INPUT"].includes(
-            document.activeElement.tagName,
-          ))
+          !["BUTTON", "SELECT", "INPUT"].includes(document.activeElement.tagName))
       ) {
         e.preventDefault();
-        if (!e.repeat) togglePause();
+        if (!e.repeat) {
+          if (guide) setGuide(false);
+          else togglePause();
+        }
         return;
       }
       if (e.code === "Tab" && engine.current?.paused) {
-        const buttons = [
-          ...document.querySelectorAll(".pause-screen button:not(:disabled)"),
-        ];
+        const buttons = [...document.querySelectorAll(".pause-screen button:not(:disabled)")];
         if (e.shiftKey && document.activeElement === buttons[0]) {
           e.preventDefault();
           buttons.at(-1)?.focus();
@@ -104,10 +106,13 @@ export function Match({ config, announcer, soundEnabled, onSoundChange, onChange
         current?.phase === "fight" &&
         !current.paused &&
         !e.defaultPrevented &&
-        !e.altKey && !e.ctrlKey && !e.metaKey &&
+        !e.altKey &&
+        !e.ctrlKey &&
+        !e.metaKey &&
         !e.target.closest?.("input, select, textarea, [contenteditable]") &&
         current.playerControls.press(e.code, e.repeat, current.fighters[0].direction)
-      ) e.preventDefault();
+      )
+        e.preventDefault();
     };
     const release = (e) => engine.current?.playerControls.release(e.code);
     const clearInput = () => engine.current?.playerControls.clear();
@@ -124,7 +129,11 @@ export function Match({ config, announcer, soundEnabled, onSoundChange, onChange
       window.removeEventListener("blur", clearInput);
       document.removeEventListener("visibilitychange", onVisibilityChange);
     };
-  }, []);
+  }, [guide]);
+  useEffect(() => {
+    if (guide) backButton.current?.focus();
+    else moveButton.current?.focus();
+  }, [guide]);
   useEffect(() => {
     if (paused) resumeButton.current?.focus();
     else if (document.activeElement === document.body)
@@ -140,10 +149,7 @@ export function Match({ config, announcer, soundEnabled, onSoundChange, onChange
       tabIndex={-1}
       aria-label={`Player 1 ${left.name} versus CPU ${right.name}`}
     >
-      <div
-        className="field-backdrop"
-        style={{ "--field-image": `url(${arena.image})` }}
-      />
+      <div className="field-backdrop" style={{ "--field-image": `url(${arena.image})` }} />
       <div ref={mount} className="canvas-host" />
       <div className="game-shade" />
       {!opening && !loading && (
@@ -151,6 +157,7 @@ export function Match({ config, announcer, soundEnabled, onSoundChange, onChange
           <FighterHUD
             side="left"
             fighter={left}
+            cooldown={fight.cooldowns?.[0]}
             hp={fight.hp[0]}
             wins={fight.wins[0]}
             combo={fight.combos?.[0]}
@@ -162,6 +169,7 @@ export function Match({ config, announcer, soundEnabled, onSoundChange, onChange
           <FighterHUD
             side="right"
             fighter={right}
+            cooldown={fight.cooldowns?.[1]}
             hp={fight.hp[1]}
             wins={fight.wins[1]}
             combo={fight.combos?.[1]}
@@ -184,10 +192,7 @@ export function Match({ config, announcer, soundEnabled, onSoundChange, onChange
         />
       )}
       {!opening && !loading && !paused && fight.banner && (
-        <div
-          className={"round-call " + (finished ? "match-result" : "")}
-          key={fight.banner}
-        >
+        <div className={"round-call " + (finished ? "match-result" : "")} key={fight.banner}>
           {finished && <span>MATCH COMPLETE</span>}
           <strong>{fight.banner}</strong>
           {finished && (
@@ -222,48 +227,58 @@ export function Match({ config, announcer, soundEnabled, onSoundChange, onChange
           aria-modal="true"
           aria-labelledby="pause-title"
         >
-          <button
-            className="close-pause"
-            onClick={togglePause}
-            aria-label="Close pause menu"
-          >
-            <X size={22} />
-          </button>
-          <div className="pause-content">
-            <span className="pause-location">{arena.name.toUpperCase()}</span>
-            <h2 id="pause-title">PAUSED</h2>
-            <button
-              ref={resumeButton}
-              className="action-button"
-              onClick={togglePause}
-            >
-              <Play size={19} /> Resume fight
-            </button>
-            <div className="pause-secondary-actions">
-              <button onClick={rematch}>
-                <RotateCcw size={17} aria-hidden="true" /> Restart match
+          {guide ? (
+            <PlayerControlsGuide
+              fighter={left}
+              backButton={backButton}
+              onBack={() => setGuide(false)}
+            />
+          ) : (
+            <>
+              <button
+                className="close-pause"
+                onClick={togglePause}
+                aria-label="Close pause menu"
+              >
+                <X size={22} />
               </button>
-              <button onClick={onChangeFighters}>
-                <ArrowLeft size={17} aria-hidden="true" /> Back to fighter
-                select
-              </button>
-            </div>
-            <div className="pause-settings">
-              <button onClick={() => onSoundChange(!soundEnabled)} aria-pressed={soundEnabled}>
-                {soundEnabled ? <Volume2 size={20} /> : <VolumeX size={20} />}
-                <span>Sound {soundEnabled ? "on" : "off"}</span>
-              </button>
-              <button onClick={toggleSlow} aria-pressed={slow}>
-                <b>½×</b>
-                <span>{slow ? "Slow motion" : "Normal speed"}</span>
-              </button>
-              <button onClick={fullscreen}>
-                <Maximize size={20} />
-                <span>Fullscreen</span>
-              </button>
-            </div>
-            <PlayerControlsGuide />
-          </div>
+              <div className="pause-content">
+                <span className="pause-location">{arena.name.toUpperCase()}</span>
+                <h2 id="pause-title">PAUSED</h2>
+                <button ref={resumeButton} className="action-button" onClick={togglePause}>
+                  <Play size={19} /> Resume fight
+                </button>
+                <div className="pause-secondary-actions">
+                  <button ref={moveButton} onClick={() => setGuide(true)}>
+                    <List size={17} /> Move List
+                  </button>
+                  <button onClick={rematch}>
+                    <RotateCcw size={17} aria-hidden="true" /> Restart match
+                  </button>
+                  <button onClick={onChangeFighters}>
+                    <ArrowLeft size={17} aria-hidden="true" /> Back to fighter select
+                  </button>
+                </div>
+                <div className="pause-settings">
+                  <button
+                    onClick={() => onSoundChange(!soundEnabled)}
+                    aria-pressed={soundEnabled}
+                  >
+                    {soundEnabled ? <Volume2 size={20} /> : <VolumeX size={20} />}
+                    <span>Sound {soundEnabled ? "on" : "off"}</span>
+                  </button>
+                  <button onClick={toggleSlow} aria-pressed={slow}>
+                    <b>½×</b>
+                    <span>{slow ? "Slow motion" : "Normal speed"}</span>
+                  </button>
+                  <button onClick={fullscreen}>
+                    <Maximize size={20} />
+                    <span>Fullscreen</span>
+                  </button>
+                </div>
+              </div>
+            </>
+          )}
         </div>
       )}
       {error && (
@@ -278,37 +293,194 @@ export function Match({ config, announcer, soundEnabled, onSoundChange, onChange
     </main>
   );
 }
-function PlayerControlsGuide() {
+const combos = [
+  ["J", "J", "I"],
+  ["J", "I", "L"],
+  ["J", "I", "D + I"],
+  ["K", "L"],
+  ["S + J", "S + I"],
+  ["Air L", "J", "I", "D + I"],
+];
+
+function PlayerControlsGuide({ fighter, backButton, onBack }) {
+  const move = specials[fighter.id];
   return (
-    <div className="pause-guide">
-      <section aria-labelledby="move-list-title">
-        <h3 id="move-list-title">Move list</h3>
+    <div className="pause-content move-list">
+      <header>
+        <button ref={backButton} className="secondary-action" onClick={onBack}>
+          <ArrowLeft size={16} /> Back
+        </button>
+        <h2 id="pause-title">MOVE LIST</h2>
+      </header>
+      <div className="pause-guide signature">
+        <section>
+          <h3>
+            {fighter.name} · {move.name}
+          </h3>
+          <p>{move.description}</p>
+          <strong>
+            {move.label ?? move.damage} damage · {move.cooldown / 60}s cooldown
+          </strong>
+        </section>
         <dl>
-          <div><dt>Jab</dt><dd><Kbd>J</Kbd></dd></div>
-          <div><dt>Cross</dt><dd><Kbd>I</Kbd></dd></div>
-          <div><dt>Front kick</dt><dd><Kbd>K</Kbd></dd></div>
-          <div><dt>Roundhouse</dt><dd><Kbd>L</Kbd></dd></div>
-          <div><dt>Uppercut</dt><dd>(<Kbd>S</Kbd> or <Kbd>↓</Kbd>) + <Kbd>I</Kbd></dd></div>
-          <div><dt>Power Strike</dt><dd>(<Kbd>D</Kbd> or <Kbd>→</Kbd>) + <Kbd>I</Kbd></dd></div>
-          <div><dt>Crouching punch</dt><dd><Kbd>S / ↓</Kbd> + <Kbd>J</Kbd></dd></div>
-          <div><dt>Crouching kick</dt><dd><Kbd>S / ↓</Kbd> + <Kbd>K</Kbd></dd></div>
-          <div><dt>Jump punch</dt><dd>Air + <Kbd>J</Kbd></dd></div>
-          <div><dt>Jump kick</dt><dd>Air + <Kbd>L</Kbd></dd></div>
+          <div>
+            <dt>Standing special</dt>
+            <dd>
+              <Kbd>U</Kbd>
+            </dd>
+          </div>
+          <div>
+            <dt>Crouching special</dt>
+            <dd>
+              <Kbd>S / ↓</Kbd> + <Kbd>U</Kbd>
+            </dd>
+          </div>
+          <div>
+            <dt>Jumping special</dt>
+            <dd>
+              Air + <Kbd>U</Kbd>
+            </dd>
+          </div>
         </dl>
-      </section>
-      <section aria-labelledby="player-controls-title">
-        <h3 id="player-controls-title">Player 1 controls</h3>
-        <dl>
-          <div><dt>Move</dt><dd><Kbd>A</Kbd> / <Kbd>D</Kbd> or <Kbd>←</Kbd> / <Kbd>→</Kbd></dd></div>
-          <div><dt>Jump</dt><dd><Kbd>W</Kbd> or <Kbd>↑</Kbd></dd></div>
-          <div><dt>Forward dash</dt><dd>Tap <Kbd>D / →</Kbd> twice</dd></div>
-          <div><dt>Back dash</dt><dd>Tap <Kbd>A / ←</Kbd> twice</dd></div>
-          <div><dt>Forward jump</dt><dd><Kbd>W + D</Kbd> or <Kbd>↑ + →</Kbd></dd></div>
-          <div><dt>Back jump</dt><dd><Kbd>W + A</Kbd> or <Kbd>↑ + ←</Kbd></dd></div>
-          <div><dt>Crouch</dt><dd><Kbd>S</Kbd> or <Kbd>↓</Kbd></dd></div>
-          <div><dt>Block</dt><dd>Hold <Kbd>O</Kbd></dd></div>
-          <div><dt>Pause</dt><dd><Kbd>Esc</Kbd> or <Kbd>Space</Kbd></dd></div>
-        </dl>
+      </div>
+      <div className="pause-guide">
+        <section aria-labelledby="move-list-title">
+          <h3 id="move-list-title">Attacks</h3>
+          <dl>
+            <div>
+              <dt>Jab</dt>
+              <dd>
+                <Kbd>J</Kbd>
+              </dd>
+            </div>
+            <div>
+              <dt>Cross</dt>
+              <dd>
+                <Kbd>I</Kbd>
+              </dd>
+            </div>
+            <div>
+              <dt>Front kick</dt>
+              <dd>
+                <Kbd>K</Kbd>
+              </dd>
+            </div>
+            <div>
+              <dt>Roundhouse</dt>
+              <dd>
+                <Kbd>L</Kbd>
+              </dd>
+            </div>
+            <div>
+              <dt>Uppercut</dt>
+              <dd>
+                (<Kbd>S</Kbd> or <Kbd>↓</Kbd>) + <Kbd>I</Kbd>
+              </dd>
+            </div>
+            <div>
+              <dt>Power Strike</dt>
+              <dd>
+                (<Kbd>D</Kbd> or <Kbd>→</Kbd>) + <Kbd>I</Kbd>
+              </dd>
+            </div>
+            <div>
+              <dt>Crouching punch</dt>
+              <dd>
+                <Kbd>S / ↓</Kbd> + <Kbd>J</Kbd>
+              </dd>
+            </div>
+            <div>
+              <dt>Crouching kick</dt>
+              <dd>
+                <Kbd>S / ↓</Kbd> + <Kbd>K</Kbd>
+              </dd>
+            </div>
+            <div>
+              <dt>Jump punch</dt>
+              <dd>
+                Air + <Kbd>J</Kbd>
+              </dd>
+            </div>
+            <div>
+              <dt>Jump kick</dt>
+              <dd>
+                Air + <Kbd>L</Kbd>
+              </dd>
+            </div>
+          </dl>
+        </section>
+        <section aria-labelledby="player-controls-title">
+          <h3 id="player-controls-title">Player 1 controls</h3>
+          <dl>
+            <div>
+              <dt>Move</dt>
+              <dd>
+                <Kbd>A</Kbd> / <Kbd>D</Kbd> or <Kbd>←</Kbd> / <Kbd>→</Kbd>
+              </dd>
+            </div>
+            <div>
+              <dt>Jump</dt>
+              <dd>
+                <Kbd>W</Kbd> or <Kbd>↑</Kbd>
+              </dd>
+            </div>
+            <div>
+              <dt>Forward dash</dt>
+              <dd>
+                Tap <Kbd>D / →</Kbd> twice
+              </dd>
+            </div>
+            <div>
+              <dt>Back dash</dt>
+              <dd>
+                Tap <Kbd>A / ←</Kbd> twice
+              </dd>
+            </div>
+            <div>
+              <dt>Forward jump</dt>
+              <dd>
+                <Kbd>W + D</Kbd> or <Kbd>↑ + →</Kbd>
+              </dd>
+            </div>
+            <div>
+              <dt>Back jump</dt>
+              <dd>
+                <Kbd>W + A</Kbd> or <Kbd>↑ + ←</Kbd>
+              </dd>
+            </div>
+            <div>
+              <dt>Crouch</dt>
+              <dd>
+                <Kbd>S</Kbd> or <Kbd>↓</Kbd>
+              </dd>
+            </div>
+            <div>
+              <dt>Block</dt>
+              <dd>
+                Hold <Kbd>O</Kbd>
+              </dd>
+            </div>
+            <div>
+              <dt>Pause</dt>
+              <dd>
+                <Kbd>Esc</Kbd> or <Kbd>Space</Kbd>
+              </dd>
+            </div>
+          </dl>
+        </section>
+      </div>
+      <section className="pause-guide combos">
+        <h3>Combos · Chain on hit</h3>
+        {combos.map((chain) => (
+          <div key={chain.join()}>
+            {chain.map((key, i) => (
+              <React.Fragment key={i}>
+                {i > 0 && " → "}
+                <Kbd>{key}</Kbd>
+              </React.Fragment>
+            ))}
+          </div>
+        ))}
       </section>
     </div>
   );
@@ -353,11 +525,7 @@ function Faceoff({ arena, fighters, paused, onSkip }) {
           <span>PLAYER 1 VS CPU</span>
         </div>
       </div>
-      <button
-        className="skip-intro"
-        onClick={onSkip}
-        tabIndex={paused ? -1 : 0}
-      >
+      <button className="skip-intro" onClick={onSkip} tabIndex={paused ? -1 : 0}>
         Skip intro <Play size={13} />
       </button>
       <div className="intro-progress" />
@@ -368,11 +536,13 @@ function FaceoffCredit({ label, track }) {
   return (
     <p className="faceoff-credit">
       <strong>{label}</strong>
-      <span>{track.title} · {track.creator} · {track.licenseName}</span>
+      <span>
+        {track.title} · {track.creator} · {track.licenseName}
+      </span>
     </p>
   );
 }
-function FighterHUD({ side, fighter, hp, wins, combo }) {
+function FighterHUD({ side, fighter, hp, wins, combo, cooldown = 0 }) {
   return (
     <div className={"fighter-hud " + side}>
       <div className="fighter-heading">
@@ -384,8 +554,8 @@ function FighterHUD({ side, fighter, hp, wins, combo }) {
           />
         </div>
         <h2>
-          <span className="fighter-role">{side === "left" ? "P1" : "CPU"}</span>
-          {" "}{fighter.name.toUpperCase()}
+          <span className="fighter-role">{side === "left" ? "P1" : "CPU"}</span>{" "}
+          {fighter.name.toUpperCase()}
         </h2>
       </div>
       <div
@@ -396,10 +566,14 @@ function FighterHUD({ side, fighter, hp, wins, combo }) {
         aria-valuemin={0}
         aria-valuemax={100}
       >
-        <div
-          className="health-fill"
-          style={{ transform: `scaleX(${hp / 100})` }}
-        />
+        <div className="health-fill" style={{ transform: `scaleX(${hp / 100})` }} />
+      </div>
+      <div className="special-meter" aria-label={specials[fighter.id].name}>
+        <span style={{ width: 100 * (1 - cooldown / specials[fighter.id].cooldown) + "%" }} />
+        <b>
+          {side === "left" ? "U" : "CPU"} ·{" "}
+          {cooldown ? (Math.ceil(cooldown / 6) / 10).toFixed(1) + "s" : "READY"}
+        </b>
       </div>
       {combo?.count >= 2 && (
         <div className="combo" style={{ opacity: combo.opacity }}>

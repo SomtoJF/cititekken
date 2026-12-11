@@ -1,13 +1,13 @@
 # Aso Arena design
 
 ## Current direction
-A viewport-filling fighting game with keyboard controls for Player 1 and a CPU opponent. Combat shows health, fighter names, the round timer, win markers, and a pause button. The pause screen shows the move list and keyboard controls.
+A viewport-filling fighting game with keyboard controls for Player 1 and a CPU opponent. Combat shows health, fighter names, the round timer, win markers, and a pause button. The pause menu opens a separate Move List with controls, combos and the selected fighter’s special.
 
 ## Location
 Simple empty grassland, requested in the latest user correction. Soft green meadow, distant rolling hills, and natural daylight. No crowd, bus stop, buildings, or props. Static illustrated backdrop with Three.js fighter sprites, contact shadows and live impact particles composited over it.
 
 ## Characters
-Retain the detailed fighter artwork the user approved: emerald/gold sleeveless agbada and fila for Tinubu; charcoal/silver senator tunic and wrapped hands for Obi. Sixteen combat poses per fighter. 2.5D characters rather than fully rigged 3D meshes.
+Retain the detailed fighter artwork the user approved: emerald/gold sleeveless agbada and fila for Tinubu; charcoal/silver senator tunic and wrapped hands for Obi. Sixteen painted cells per fighter drive 120 timed combat poses plus three casting sequences. 2.5D characters rather than fully rigged 3D meshes.
 
 Sowore wears an orange beret and indigo with copper trim. Geh Geh wears amber-tinted glasses and a black-and-cream sleeveless jacket. Portable has multicolored curls and a black quilted vest with petrol teal panels and orange piping. Fighter select uses the same portraits as the face-off.
 

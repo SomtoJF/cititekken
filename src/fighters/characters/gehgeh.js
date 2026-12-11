@@ -11,6 +11,7 @@ export class GehGeh extends Fighter {
     atlas: "/fighters/gehgeh/atlas.webp",
     announcement: "/fighters/gehgeh/announcement.opus",
     atlasLayout: { columns: 4, rows: 4, sheetWidth: 1024 },
+    rig: { hip: 142, shoulderHeight: 98, kickShift: 14, floor: 365 },
     avatarTop: -35,
     atlasDirection: 1,
   };

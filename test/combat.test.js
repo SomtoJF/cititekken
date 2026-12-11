@@ -228,3 +228,24 @@ test("switching sheets keeps each layout, mirrored UVs and local pivot", () => {
     assert.ok(first.repeat.y < second.repeat.y);
   }
 });
+
+test("Tinubu kick and recovery share a gutter and retain full cell height", () => {
+  const texture = new THREE.Texture();
+  const f = Object.assign(Object.create(roster.tinubu.prototype), {
+    profile: roster.tinubu.profile,
+    direction: 1,
+    rig: { bindCell() {} },
+    sprite: { material: {}, scale: new THREE.Vector3() },
+    sheets: [{ texture, columns: 4, rows: 4 }],
+  });
+  f.setFrame(8);
+  assert.equal(texture.repeat.y, (1 - 0.006) / 4);
+  assert.equal(texture.repeat.x, (280 / 256 - 0.006) / 4);
+  assert.equal(f.pivot, 62);
+  f.setFrame(9);
+  assert.equal(texture.repeat.y, (1 - 0.006) / 4);
+  assert.equal(texture.offset.x, (1 + 24 / 256 + 0.003) / 4);
+  assert.equal(f.pivot, 12);
+  f.setFrame(0);
+  assert.equal(f.sprite.scale.x, 2.8 / 256);
+});

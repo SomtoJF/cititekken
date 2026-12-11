@@ -8,12 +8,13 @@ npm run dev
 ```
 Open the Vite URL, choose your fighter and the CPU opponent or use Pick random, then select Start Fight. Skip Intro jumps to round one.
 
-Use WASD or the arrow keys to move, jump, and crouch. Press J for Jab, I for Cross, and L for Roundhouse. Hold down and press I for Uppercut, or hold toward the opponent and press I for Power Strike. Hold O to block. The pause menu lists every move.
+Use WASD or the arrow keys to move, jump, and crouch. Press J for Jab, I for Cross, K for Front Kick, and L for Roundhouse. Hold down and press I for Uppercut, or hold toward the opponent and press I for Power Strike. Hold O to block. Press U standing or airborne, or hold down and press U for a crouching special. All three share the cooldown beneath your health bar. Open Move List from pause for attacks, combos and your fighter’s special. Escape returns to pause.
 
 The game fills the screen. Use the bottom-right pause button, Space or Escape to open the pause menu. Resume, restart, sound, slow motion and fullscreen are available there. The fighter-select sound button shares the same setting, which is saved across page loads. Matches are first to two round wins. Use Run it back for a rematch or Change fighters to return to selection.
 
 ## Build
 ```sh
+node --test
 npm run build
 npm run preview
 ```

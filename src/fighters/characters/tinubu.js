@@ -20,6 +20,7 @@ export class Tinubu extends Fighter {
         9: { leftOffset: 24, width: 232, pivot: 104 },
       },
     },
+    rig: { hip: 148, shoulderHeight: 105, kickShift: 50, floor: 363 },
     avatarTop: -20,
     atlasDirection: 1,
   };

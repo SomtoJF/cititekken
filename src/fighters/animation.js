@@ -153,8 +153,35 @@ export const sequences = {
   knockout: [p(13, 18, -8, 16, -0.17), p(15, 1)],
 };
 
+const casts = {
+  special: [
+    p(5, 5, -9, 10, -0.12),
+    p(2, 5, -6, 14, -0.08, 0.42),
+    p(6, 4, 19, 0, 0.07, 0.24),
+    p(3, 5, 14, 0, 0.12, 0.08),
+    p(4, 6, 6, 6),
+    p(0, 5),
+  ],
+  "crouching-special": [
+    p(11, 5, 0, 14),
+    p(5, 5, -7, 85, 0.2),
+    p(6, 4, 16, 94, 0.24, -0.24),
+    p(3, 5, 13, 90, 0.2, -0.19),
+    p(11, 6, 5, 22, 0.19),
+    p(11, 5, 0, 14),
+  ],
+  "jump-special": [
+    p(7, 5, 0, 0, -0.14),
+    p(5, 5, -4, 0, -0.14, 0.3),
+    p(6, 4, 12, 0, 0.29, -0.4),
+    p(3, 5, 10, 0, 0.21, -0.35),
+    p(4, 6, 4, 0, 0.15),
+    p(9, 5),
+  ],
+};
+
 export function sample(name, tick) {
-  const sequence = sequences[name];
+  const sequence = sequences[name] ?? casts[name];
   if (name !== "hit" && name !== "knockout")
     tick %= sequence.reduce((total, key) => total + key.ticks, 0);
   for (const key of sequence) {
