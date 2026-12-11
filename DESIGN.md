@@ -1,7 +1,7 @@
 # Aso Arena design
 
 ## Current direction
-An immersive, viewport-filling AI spectator fighting game. User explicitly requested the removal of the masthead, lower control bar, statistics and footer. The entire page is now the fight; only health bars, names, round timer, win markers and two discreet sound/pause buttons remain during combat.
+A viewport-filling fighting game with keyboard controls for Player 1 and a CPU opponent. Combat shows health, fighter names, the round timer, win markers, and a pause button. The pause screen shows the move list and keyboard controls.
 
 ## Location
 Simple empty grassland, requested in the latest user correction. Soft green meadow, distant rolling hills, and natural daylight. No crowd, bus stop, buildings, or props. Static illustrated backdrop with Three.js fighter sprites, contact shadows and live impact particles composited over it.

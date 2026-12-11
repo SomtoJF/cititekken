@@ -5,9 +5,9 @@ web
 ## Stack
 React, requested by the user; Three.js for real-time 3D.
 ## Purpose
-A spectator chooses two distinct fighters from a roster of fictional versions of Tinubu, Peter Obi, Sowore, Geh Geh, and Portable, then watches the AI-controlled match. No player combat controls are needed.
+A player chooses two distinct fighters from the fictional roster, controls the left fighter by keyboard, and fights the CPU on the right.
 ## Constraints
-Clearly fictional political satire. Original generated character artwork and procedural environment, no copied game assets. Automatically running fights, rounds, health and spectator controls.
+Clearly fictional political satire. Original character artwork and procedural environment. Full-screen fights with rounds, health, and pause controls.
 ## Open decisions
 Arena styling inferred as a dramatic night-time broadcast pending the optional user preference.
 

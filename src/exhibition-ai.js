@@ -15,7 +15,7 @@ export function controlExhibitionFighter(fighter, opponent, dt) {
     fighter.walk(dt * (distance > 3 ? 1.65 : 0.85));
   } else {
     fighter.state = "idle";
-    if (distance < 1.4) fighter.x -= fighter.direction * dt * 0.8;
+    if (distance < 1.4) fighter.walkBack(dt * 0.8);
   }
 
   if (fighter.cooldown > 0 || distance >= 2.8) return false;

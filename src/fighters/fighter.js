@@ -1,6 +1,8 @@
 import * as THREE from "three";
 
 const clamp = THREE.MathUtils.clamp;
+const arenaLimit = 5.5;
+const jumpDuration = 0.56;
 export const randomBetween = (min, max) => min + Math.random() * (max - min);
 
 function contactShadow() {
@@ -135,8 +137,14 @@ export class Fighter {
   }
 
   walk(distance) {
-    this.x += this.direction * distance;
-    this.state = "walk";
+    const x = clamp(this.x + this.direction * distance, -arenaLimit, arenaLimit);
+    if (x !== this.x && this.state !== "jump") this.state = "walk";
+    this.x = x;
+  }
+
+  jump() {
+    this.state = "jump";
+    this.elapsed = 0;
   }
 
   guard() {
@@ -157,15 +165,17 @@ export class Fighter {
     this.cooldown = cooldown;
   }
 
-  advance(dt, opponent) {
+  advance(dt, opponent, holdGuard = false) {
     this.cooldown -= dt;
     this.elapsed += dt;
 
     if (this.state === "hit") {
       this.stun -= dt;
       if (this.stun <= 0) this.recover();
-    } else if (this.state === "block" && this.elapsed > 0.55) {
+    } else if (this.state === "block" && !holdGuard && this.elapsed > 0.55) {
       this.recover(0.08);
+    } else if (this.state === "jump" && this.elapsed >= jumpDuration) {
+      this.recover();
     } else if (this.state === "attack") {
       return this.advanceAttack(opponent);
     }
@@ -210,7 +220,7 @@ export class Fighter {
   }
 
   walkBack(distance) {
-    this.x = clamp(this.x - this.direction * distance, -5.5, 5.5);
+    this.x = clamp(this.x - this.direction * distance, -arenaLimit, arenaLimit);
   }
 
   dispose() {
@@ -248,6 +258,11 @@ export class Fighter {
     if (this.state === "block") {
       frame = this.elapsed > 0.24 ? 11 : 10;
       stretchY = 0.985;
+    }
+    if (this.state === "crouch") frame = 11;
+    if (this.state === "jump") {
+      frame = 7;
+      lift = Math.sin(Math.PI * this.elapsed / jumpDuration) * 0.95;
     }
     if (this.state === "hit") {
       frame = this.elapsed < 0.19 ? 12 : 13;

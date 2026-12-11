@@ -39,7 +39,7 @@ export function ArenaSelect({ ref, active, arenaId, onSelect, onBack, onStart })
           <ArrowLeft size={18} aria-hidden="true" /> Back to Fighters
         </button>
         <button type="submit" className="action-button">
-          <Play size={18} aria-hidden="true" /> Watch Fight
+          <Play size={18} aria-hidden="true" /> Start Fight
         </button>
       </div>
     </form>

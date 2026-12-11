@@ -1,6 +1,7 @@
 // Share the exhibition balance. A character can replace or extend these moves.
 export const exhibitionMoves = [
   {
+    id: "jab",
     name: "JAB",
     duration: 0.42,
     range: 2.05,
@@ -9,6 +10,7 @@ export const exhibitionMoves = [
     lunge: 0.4,
   },
   {
+    id: "cross",
     name: "CROSS",
     duration: 0.6,
     range: 2.2,
@@ -17,6 +19,7 @@ export const exhibitionMoves = [
     lunge: 0.48,
   },
   {
+    id: "roundhouse",
     name: "ROUNDHOUSE",
     duration: 0.88,
     range: 2.75,
@@ -26,6 +29,7 @@ export const exhibitionMoves = [
     impactHeight: 1.9,
   },
   {
+    id: "uppercut",
     name: "UPPERCUT",
     duration: 0.73,
     range: 1.9,
@@ -35,6 +39,7 @@ export const exhibitionMoves = [
     lift: 0.23,
   },
   {
+    id: "power-strike",
     name: "POWER STRIKE",
     duration: 1.05,
     range: 2.45,

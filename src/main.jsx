@@ -41,7 +41,7 @@ function App() {
       if (announcer.context) announcer.getBuffer(fightAnnouncement);
     }
     const [leftFighterId, rightFighterId] = picks;
-    setMatch({ leftFighterId, rightFighterId, arenaId, mode: "spectate" });
+    setMatch({ leftFighterId, rightFighterId, arenaId });
   }
 
   function changeSound(enabled) {

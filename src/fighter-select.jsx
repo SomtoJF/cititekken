@@ -6,7 +6,7 @@ import { defaultArena } from "./arenas/index.js";
 import { fighterIds, roster } from "./fighters/roster.js";
 import { Kbd, KbdGroup } from "./components/ui/kbd.jsx";
 
-const sides = ["P1", "P2"];
+const sides = ["P1", "CPU"];
 const rosterColumns = 3;
 
 export function FighterSelect({
@@ -207,7 +207,7 @@ export function FighterSelect({
       <footer className="selection-footer">
         <SelectionKeys
           arrowLabel={selectingArena ? "Choose arena" : "Move"}
-          enterLabel={selectingArena ? "Watch fight" : canStart ? "Select arena" : "Lock in"}
+          enterLabel={selectingArena ? "Start fight" : canStart ? "Select arena" : "Lock in"}
           escapeLabel={selectingArena ? "Back" : "Undo"}
         />
         <div className="selection-legal">

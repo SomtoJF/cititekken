@@ -11,6 +11,7 @@ import {
 } from "lucide-react";
 import { Arena } from "./arena.js";
 import { getArena } from "./arenas/index.js";
+import { Kbd } from "./components/ui/kbd.jsx";
 import { faceoffBackground, faceoffDuration, faceoffTrack } from "./faceoff.js";
 import { roster } from "./fighters/roster.js";
 
@@ -83,7 +84,8 @@ export function Match({ config, announcer, soundEnabled, onSoundChange, onChange
           ))
       ) {
         e.preventDefault();
-        togglePause();
+        if (!e.repeat) togglePause();
+        return;
       }
       if (e.code === "Tab" && engine.current?.paused) {
         const buttons = [
@@ -97,9 +99,31 @@ export function Match({ config, announcer, soundEnabled, onSoundChange, onChange
           buttons[0]?.focus();
         }
       }
+      const current = engine.current;
+      if (
+        current?.phase === "fight" &&
+        !current.paused &&
+        !e.defaultPrevented &&
+        !e.altKey && !e.ctrlKey && !e.metaKey &&
+        !e.target.closest?.("input, select, textarea, [contenteditable]") &&
+        current.playerControls.press(e.code, e.repeat, current.fighters[0].direction)
+      ) e.preventDefault();
+    };
+    const release = (e) => engine.current?.playerControls.release(e.code);
+    const clearInput = () => engine.current?.playerControls.clear();
+    const onVisibilityChange = () => {
+      if (document.hidden) clearInput();
     };
     window.addEventListener("keydown", key);
-    return () => window.removeEventListener("keydown", key);
+    window.addEventListener("keyup", release);
+    window.addEventListener("blur", clearInput);
+    document.addEventListener("visibilitychange", onVisibilityChange);
+    return () => {
+      window.removeEventListener("keydown", key);
+      window.removeEventListener("keyup", release);
+      window.removeEventListener("blur", clearInput);
+      document.removeEventListener("visibilitychange", onVisibilityChange);
+    };
   }, []);
   useEffect(() => {
     if (paused) resumeButton.current?.focus();
@@ -114,7 +138,7 @@ export function Match({ config, announcer, soundEnabled, onSoundChange, onChange
       className="game"
       ref={matchScreen}
       tabIndex={-1}
-      aria-label={`${left.name} versus ${right.name}, AI fighting exhibition`}
+      aria-label={`Player 1 ${left.name} versus CPU ${right.name}`}
     >
       <div
         className="field-backdrop"
@@ -236,7 +260,7 @@ export function Match({ config, announcer, soundEnabled, onSoundChange, onChange
                 <span>Fullscreen</span>
               </button>
             </div>
-            <p className="pause-note">Fictional exhibition · AI vs AI</p>
+            <PlayerControlsGuide />
           </div>
         </div>
       )}
@@ -250,6 +274,32 @@ export function Match({ config, announcer, soundEnabled, onSoundChange, onChange
         </div>
       )}
     </main>
+  );
+}
+function PlayerControlsGuide() {
+  return (
+    <div className="pause-guide">
+      <section aria-labelledby="move-list-title">
+        <h3 id="move-list-title">Move list</h3>
+        <dl>
+          <div><dt>Jab</dt><dd><Kbd>J</Kbd></dd></div>
+          <div><dt>Cross</dt><dd><Kbd>I</Kbd></dd></div>
+          <div><dt>Roundhouse</dt><dd><Kbd>L</Kbd></dd></div>
+          <div><dt>Uppercut</dt><dd>(<Kbd>S</Kbd> or <Kbd>↓</Kbd>) + <Kbd>I</Kbd></dd></div>
+          <div><dt>Power Strike</dt><dd>(<Kbd>D</Kbd> or <Kbd>→</Kbd>) + <Kbd>I</Kbd></dd></div>
+        </dl>
+      </section>
+      <section aria-labelledby="player-controls-title">
+        <h3 id="player-controls-title">Player 1 controls</h3>
+        <dl>
+          <div><dt>Move</dt><dd><Kbd>A</Kbd> / <Kbd>D</Kbd> or <Kbd>←</Kbd> / <Kbd>→</Kbd></dd></div>
+          <div><dt>Jump</dt><dd><Kbd>W</Kbd> or <Kbd>↑</Kbd></dd></div>
+          <div><dt>Crouch</dt><dd><Kbd>S</Kbd> or <Kbd>↓</Kbd></dd></div>
+          <div><dt>Block</dt><dd>Hold <Kbd>O</Kbd></dd></div>
+          <div><dt>Pause</dt><dd><Kbd>Esc</Kbd> or <Kbd>Space</Kbd></dd></div>
+        </dl>
+      </section>
+    </div>
   );
 }
 function Faceoff({ arena, fighters, paused, onSkip }) {
@@ -289,7 +339,7 @@ function Faceoff({ arena, fighters, paused, onSkip }) {
         </div>
         <div className="stage-title">
           {arena.name}
-          <span>EXHIBITION MATCH</span>
+          <span>PLAYER 1 VS CPU</span>
         </div>
       </div>
       <button
@@ -322,7 +372,10 @@ function FighterHUD({ side, fighter, hp, wins }) {
             alt=""
           />
         </div>
-        <h2>{fighter.name.toUpperCase()}</h2>
+        <h2>
+          <span className="fighter-role">{side === "left" ? "P1" : "CPU"}</span>
+          {" "}{fighter.name.toUpperCase()}
+        </h2>
       </div>
       <div
         className="health-track"
