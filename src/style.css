@@ -1305,3 +1305,22 @@ button:disabled {
     font-size: clamp(45px, 12dvh, 65px);
   }
 }
+
+.fighter-hud { position: relative; }
+.combo {
+  position: absolute;
+  top: calc(100% + 8px);
+  left: 8%;
+  display: grid;
+  justify-items: center;
+  color: #79e7be;
+  font: 800 italic clamp(42px, 7vw, 96px)/.85 "Barlow Condensed", sans-serif;
+  text-shadow: 2px 3px 0 #051012, 0 3px 14px #051012aa;
+}
+.right .combo { left: auto; right: 8%; color: #ffbb69; }
+.combo span { font-size: .32em; letter-spacing: .08em; margin-top: .2em; }
+.combo strong { transform-origin: center bottom; animation: combo-pulse 160ms ease-out; }
+@keyframes combo-pulse {
+  from { transform: scale(1.4) rotate(-5deg); }
+  to { transform: scale(1); }
+}

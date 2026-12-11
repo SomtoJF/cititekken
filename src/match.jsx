@@ -153,6 +153,7 @@ export function Match({ config, announcer, soundEnabled, onSoundChange, onChange
             fighter={left}
             hp={fight.hp[0]}
             wins={fight.wins[0]}
+            combo={fight.combos?.[0]}
           />
           <div className="timer">
             <span>ROUND {fight.round}</span>
@@ -163,6 +164,7 @@ export function Match({ config, announcer, soundEnabled, onSoundChange, onChange
             fighter={right}
             hp={fight.hp[1]}
             wins={fight.wins[1]}
+            combo={fight.combos?.[1]}
           />
         </div>
       )}
@@ -284,9 +286,14 @@ function PlayerControlsGuide() {
         <dl>
           <div><dt>Jab</dt><dd><Kbd>J</Kbd></dd></div>
           <div><dt>Cross</dt><dd><Kbd>I</Kbd></dd></div>
+          <div><dt>Front kick</dt><dd><Kbd>K</Kbd></dd></div>
           <div><dt>Roundhouse</dt><dd><Kbd>L</Kbd></dd></div>
           <div><dt>Uppercut</dt><dd>(<Kbd>S</Kbd> or <Kbd>↓</Kbd>) + <Kbd>I</Kbd></dd></div>
           <div><dt>Power Strike</dt><dd>(<Kbd>D</Kbd> or <Kbd>→</Kbd>) + <Kbd>I</Kbd></dd></div>
+          <div><dt>Crouching punch</dt><dd><Kbd>S / ↓</Kbd> + <Kbd>J</Kbd></dd></div>
+          <div><dt>Crouching kick</dt><dd><Kbd>S / ↓</Kbd> + <Kbd>K</Kbd></dd></div>
+          <div><dt>Jump punch</dt><dd>Air + <Kbd>J</Kbd></dd></div>
+          <div><dt>Jump kick</dt><dd>Air + <Kbd>L</Kbd></dd></div>
         </dl>
       </section>
       <section aria-labelledby="player-controls-title">
@@ -294,6 +301,10 @@ function PlayerControlsGuide() {
         <dl>
           <div><dt>Move</dt><dd><Kbd>A</Kbd> / <Kbd>D</Kbd> or <Kbd>←</Kbd> / <Kbd>→</Kbd></dd></div>
           <div><dt>Jump</dt><dd><Kbd>W</Kbd> or <Kbd>↑</Kbd></dd></div>
+          <div><dt>Forward dash</dt><dd>Tap <Kbd>D / →</Kbd> twice</dd></div>
+          <div><dt>Back dash</dt><dd>Tap <Kbd>A / ←</Kbd> twice</dd></div>
+          <div><dt>Forward jump</dt><dd><Kbd>W + D</Kbd> or <Kbd>↑ + →</Kbd></dd></div>
+          <div><dt>Back jump</dt><dd><Kbd>W + A</Kbd> or <Kbd>↑ + ←</Kbd></dd></div>
           <div><dt>Crouch</dt><dd><Kbd>S</Kbd> or <Kbd>↓</Kbd></dd></div>
           <div><dt>Block</dt><dd>Hold <Kbd>O</Kbd></dd></div>
           <div><dt>Pause</dt><dd><Kbd>Esc</Kbd> or <Kbd>Space</Kbd></dd></div>
@@ -361,7 +372,7 @@ function FaceoffCredit({ label, track }) {
     </p>
   );
 }
-function FighterHUD({ side, fighter, hp, wins }) {
+function FighterHUD({ side, fighter, hp, wins, combo }) {
   return (
     <div className={"fighter-hud " + side}>
       <div className="fighter-heading">
@@ -390,6 +401,12 @@ function FighterHUD({ side, fighter, hp, wins }) {
           style={{ transform: `scaleX(${hp / 100})` }}
         />
       </div>
+      {combo?.count >= 2 && (
+        <div className="combo" style={{ opacity: combo.opacity }}>
+          <strong key={combo.count}>{combo.count}</strong>
+          <span>HITS</span>
+        </div>
+      )}
       <div className="round-pips" aria-label={`${wins} rounds won`}>
         {[0, 1].map((i) => (
           <i key={i} className={wins > i ? "won" : ""} />

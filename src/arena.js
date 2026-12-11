@@ -2,13 +2,8 @@ import * as THREE from "three";
 import { fightAnnouncement } from "./announcer.js";
 import { getArena } from "./arenas/index.js";
 import { controlExhibitionFighter } from "./exhibition-ai.js";
-import {
-  faceoffBackground,
-  faceoffDuration,
-  faceoffFade,
-  faceoffTrack,
-} from "./faceoff.js";
-import { arenaLimit, randomBetween as rand } from "./fighters/fighter.js";
+import { faceoffBackground, faceoffDuration, faceoffFade, faceoffTrack } from "./faceoff.js";
+import { arenaLimit, randomBetween as rand } from "./fighters/combat.js";
 import { roster } from "./fighters/roster.js";
 import { MatchMusic } from "./match-music.js";
 import { PlayerControls } from "./player-controls.js";
@@ -24,11 +19,7 @@ function loadArtwork(url) {
     const image = new Image();
     image.onload = resolve;
     image.onerror = () =>
-      reject(
-        new Error(
-          "The scene artwork could not load. Try starting the match again.",
-        ),
-      );
+      reject(new Error("The scene artwork could not load. Try starting the match again."));
     image.src = url;
   });
 }
@@ -44,6 +35,8 @@ export class Arena {
     this.onUpdate = onUpdate;
     this.paused = false;
     this.speed = 1;
+    this.accumulator = 0;
+    this.tick = 0;
     this.sound = false;
     this.announcer = announcer;
     this.playerControls = new PlayerControls();
@@ -70,10 +63,7 @@ export class Arena {
     this.camera = new THREE.PerspectiveCamera(37, 1, 0.1, 140);
     const LeftFighter = roster[leftFighterId];
     const RightFighter = roster[rightFighterId];
-    this.fighters = [
-      new LeftFighter(this.scene, 0),
-      new RightFighter(this.scene, 1),
-    ];
+    this.fighters = [new LeftFighter(this.scene, 0), new RightFighter(this.scene, 1)];
     this.resize = () => {
       const w = container.clientWidth,
         h = container.clientHeight;
@@ -82,7 +72,10 @@ export class Arena {
       this.camera.updateProjectionMatrix();
       const halfFov = THREE.MathUtils.degToRad(this.camera.fov / 2);
       const halfWidth = arenaLimit + 1.7;
-      this.cameraDistance = Math.max(11.6, halfWidth / (Math.tan(halfFov) * this.camera.aspect));
+      this.cameraDistance = Math.max(
+        11.6,
+        halfWidth / (Math.tan(halfFov) * this.camera.aspect),
+      );
     };
     this.observer = new ResizeObserver(this.resize);
     this.observer.observe(container);
@@ -103,10 +96,7 @@ export class Arena {
       faceoffBackground,
       ...this.fighters.map((fighter) => fighter.profile.portrait),
     ];
-    Promise.all([
-      ...this.fighters.map((f) => f.ready),
-      ...artwork.map(loadArtwork),
-    ])
+    Promise.all([...this.fighters.map((f) => f.ready), ...artwork.map(loadArtwork)])
       .then(() => {
         if (!this.disposed) {
           this.ready = true;
@@ -123,7 +113,7 @@ export class Arena {
   reset() {
     if (!this.ready) return;
     this.announcer.stop();
-    this.hitStop = 0;
+    this.hitStop = this.shake = this.accumulator = this.tick = 0;
     this.paused = false;
     this.round = 1;
     this.wins = [0, 0];
@@ -191,16 +181,15 @@ export class Arena {
   }
   updateRoundIntro() {
     if (this.phaseTime >= 1.05 && this.banner !== "FIGHT") {
-      this.banner = "FIGHT";
+      this.startFight();
       if (this.sound) this.announcer.enqueue([fightAnnouncement]);
       this.publish();
     }
-    if (this.phaseTime > 1.9) this.startFight();
   }
   startFight() {
     this.phase = "fight";
     this.phaseTime = 0;
-    this.banner = "";
+    this.banner = "FIGHT";
     this.log = "Combat begins.";
     if (!this.arenaMusicStarted) {
       this.arenaMusicStarted = true;
@@ -230,6 +219,10 @@ export class Arena {
   }
   publish() {
     this.onUpdate({
+      combos: this.fighters.map((f) => ({
+        count: f.combo || (f.fade ? f.lastCombo : 0),
+        opacity: f.combo ? 1 : Math.min(1, f.fade / 9),
+      })),
       hp: this.fighters.map((f) => Math.max(0, f.hp)),
       wins: [...this.wins],
       round: this.round,
@@ -249,7 +242,9 @@ export class Arena {
               ? "STAGGERED"
               : f.hp < 25
                 ? "RAGE ACTIVE"
-                : f.slot === 0 ? "READY" : "AI ACTIVE",
+                : f.slot === 0
+                  ? "READY"
+                  : "AI ACTIVE",
       ),
     });
   }
@@ -304,28 +299,27 @@ export class Arena {
       flash: true,
     });
   }
-  updateFighter(fighter, opponent, dt) {
-    const wasBusy = fighter.busy;
-    const isPlayer = fighter.slot === 0;
-    const impact = fighter.advance(dt, opponent, isPlayer);
-    if (impact) this.presentAttack(fighter, opponent, impact);
-    if (!isPlayer && !wasBusy && controlExhibitionFighter(fighter, opponent, dt)) {
-      this.attacks[fighter.slot]++;
-    }
-  }
-
   updateFight(dt) {
+    if (this.phaseTime >= 0.85) this.banner = "";
     this.time = Math.max(0, this.time - dt);
-    const [player, opponent] = this.fighters;
-    if (this.playerControls.update(player, opponent, dt)) this.attacks[player.slot]++;
+    const [player, cpu] = this.fighters;
+    player.advance(cpu);
+    cpu.advance(player);
+    if (this.playerControls.update(player, cpu)) this.attacks[0]++;
+    if (controlExhibitionFighter(cpu, player)) this.attacks[1]++;
 
-    // Alternate impact order so neither side wins simultaneous attacks consistently.
-    const order = Math.floor(this.elapsed * 60) % 2 ? [0, 1] : [1, 0];
-    for (const i of order) {
-      if (this.fighters.some((fighter) => fighter.hp <= 0)) break;
-      this.updateFighter(this.fighters[i], this.fighters[1 - i], dt);
+    player.advanceDash(cpu);
+    cpu.advanceDash(player);
+
+    // Alternate priority on simultaneous contacts.
+    for (const i of ++this.tick % 2 ? [0, 1] : [1, 0]) {
+      const fighter = this.fighters[i],
+        opponent = this.fighters[1 - i];
+      const impact = fighter.resolve(opponent);
+      if (impact) this.presentAttack(fighter, opponent, impact);
+      if (!opponent.hp) break;
     }
-    if (this.time <= 0 || player.hp <= 0 || opponent.hp <= 0) this.endRound();
+    if (this.time <= 0 || !player.hp || !cpu.hp) this.endRound();
   }
 
   endRound() {
@@ -333,17 +327,19 @@ export class Arena {
     const winner = player.hp === opponent.hp ? -1 : player.hp > opponent.hp ? 0 : 1;
     if (winner >= 0) this.wins[winner]++;
     this.playerControls.clear();
+    for (const fighter of this.fighters) fighter.endCombo();
     this.phase = "roundEnd";
     this.phaseTime = 0;
     this.banner = winner < 0 ? "DRAW" : this.time <= 0 ? "TIME UP" : "K.O.";
-    this.log = winner < 0
-      ? "Evenly matched. The round will be replayed."
-      : `${this.fighters[winner].profile.name} takes round ${this.round}.`;
+    this.log =
+      winner < 0
+        ? "Evenly matched. The round will be replayed."
+        : `${this.fighters[winner].profile.name} takes round ${this.round}.`;
     this.roundWinner = winner;
     this.tone("bell");
   }
 
-  presentAttack(fighter, opponent, { outcome, move, x }) {
+  presentAttack(fighter, opponent, { outcome, move, x, y }) {
     if (outcome === "miss") {
       this.log = `${fighter.profile.shortName} swings. Just out of range.`;
       return;
@@ -351,18 +347,17 @@ export class Arena {
 
     const blocked = outcome === "block";
     const hitColor = fighter.slot === 0 ? 0x90ffca : 0xffc678;
-    this.burst(x, move.impactHeight ?? 2.6, blocked ? 0xa9d9f2 : hitColor);
+    this.burst(x, y, blocked ? 0xa9d9f2 : hitColor);
     this.tone(blocked ? "block" : "hit");
     this.shake = blocked ? 0.035 : 0.11;
-    this.hitStop = blocked ? 0.025 : (move.hitStop ?? 0.065);
+    this.hitStop = blocked ? 2 : move.id === "power-strike" ? 7 : 4;
 
     if (blocked) {
       this.log = `${opponent.profile.shortName} reads the attack. Guard holds.`;
       return;
     }
     this.hits[fighter.slot]++;
-    const suffix =
-      fighter.combo > 1 ? ` — ${fighter.combo} clean hits in a row!` : ".";
+    const suffix = fighter.combo > 1 ? ` — ${fighter.combo} clean hits in a row!` : ".";
     this.log = `${fighter.profile.shortName} lands ${move.name.toLowerCase()}${suffix}`;
   }
 
@@ -370,60 +365,79 @@ export class Arena {
     if (this.disposed) return;
     this.raf = requestAnimationFrame(this.frame);
     const realDt = Math.max(0, (now - this.last) / 1000);
-    const dt =
-      Math.min(realDt, 0.05) *
-      (this.phase === "fight" ? this.speed : 1);
     this.last = now;
-    const frozen = this.hitStop > 0;
-    if (frozen && !this.paused) this.hitStop = Math.max(0, this.hitStop - dt);
-    if (!this.paused && !frozen) {
-      this.elapsed += dt;
-      this.phaseTime += this.phase === "faceoff" ? realDt : dt;
-      this.music.advance(realDt);
-      if (this.phase === "faceoff") {
-        this.updateFaceoff();
-      } else if (this.phase === "intro") {
-        this.updateRoundIntro();
-      } else if (this.phase === "fight") {
-        this.updateFight(dt);
-      } else if (this.phase === "roundEnd" && this.phaseTime > 3.5) {
-        if (this.wins.some((w) => w >= 2)) {
-          this.phase = "matchEnd";
-          this.music.stop();
-          const winner = this.fighters[this.roundWinner];
-          this.banner = `${winner.profile.shortName.toUpperCase()} WINS`;
-          this.log = "That’s the match. Run it back for a new showdown.";
-        } else {
-          if (this.roundWinner >= 0) this.round++;
-          this.newRound();
-        }
-      }
+    if (!this.paused) {
+      this.simulate(realDt);
       for (const fighter of this.fighters) fighter.animate(this);
-      for (let i = this.particles.length - 1; i >= 0; i--) {
-        const p = this.particles[i];
-        p.life -= dt;
-        p.vel.y -= dt * 6;
-        p.mesh.position.addScaledVector(p.vel, dt);
-        p.mesh.scale.multiplyScalar(
-          p.flash ? Math.pow(1.16, dt * 60) : Math.pow(0.97, dt * 60),
-        );
-        p.mesh.material.opacity = p.life / p.maxLife;
-        if (p.life <= 0) {
-          this.scene.remove(p.mesh);
-          p.mesh.geometry.dispose();
-          p.mesh.material.dispose();
-          this.particles.splice(i, 1);
-        }
-      }
-      this.shake *= Math.exp(-dt * 18);
     }
     this.updateCamera();
     this.renderer.render(this.scene, this.camera);
-    if (now - (this.lastPublish || 0) > 90) {
+    if (
+      this.fighters.some((f) => f.fade > 0 && f.fade <= 9) ||
+      now - (this.lastPublish || 0) > 90
+    ) {
       this.publish();
       this.lastPublish = now;
     }
   }
+  simulate(seconds) {
+    this.accumulator +=
+      Math.min(seconds, 0.25) * 60 * (this.phase === "fight" ? this.speed : 1);
+    while (this.accumulator >= 1 - 1e-9) {
+      this.accumulator--;
+      if (this.hitStop > 0) this.hitStop--;
+      else this.step(1 / 60);
+    }
+  }
+
+  step(dt) {
+    this.elapsed += dt;
+    this.phaseTime += dt;
+    this.music.advance(dt);
+    if (this.phase === "faceoff") {
+      this.updateFaceoff();
+    } else if (this.phase === "intro") {
+      this.updateRoundIntro();
+    } else if (this.phase === "fight") {
+      this.updateFight(dt);
+    } else if (this.phase === "roundEnd") {
+      for (const fighter of this.fighters) if (fighter.fade) fighter.fade--;
+      if (this.phaseTime > 3.5) this.finishRound();
+    }
+    this.updateParticles(dt);
+    this.shake *= Math.exp(-dt * 18);
+  }
+
+  finishRound() {
+    if (this.wins.some((w) => w >= 2)) {
+      this.phase = "matchEnd";
+      this.music.stop();
+      const winner = this.fighters[this.roundWinner];
+      this.banner = `${winner.profile.shortName.toUpperCase()} WINS`;
+      this.log = "That’s the match. Run it back for a new showdown.";
+    } else {
+      if (this.roundWinner >= 0) this.round++;
+      this.newRound();
+    }
+  }
+
+  updateParticles(dt) {
+    for (let i = this.particles.length - 1; i >= 0; i--) {
+      const p = this.particles[i];
+      p.life -= dt;
+      p.vel.y -= dt * 6;
+      p.mesh.position.addScaledVector(p.vel, dt);
+      p.mesh.scale.multiplyScalar(p.flash ? Math.pow(1.16, dt * 60) : Math.pow(0.97, dt * 60));
+      p.mesh.material.opacity = p.life / p.maxLife;
+      if (p.life <= 0) {
+        this.scene.remove(p.mesh);
+        p.mesh.geometry.dispose();
+        p.mesh.material.dispose();
+        this.particles.splice(i, 1);
+      }
+    }
+  }
+
   updateCamera() {
     // Keep a stationary fighter anchored on screen as the opponent approaches.
     const shake = this.paused ? 0 : this.shake;
@@ -445,9 +459,7 @@ export class Arena {
     this.scene.traverse((obj) => {
       obj.geometry?.dispose();
       if (obj.material) {
-        for (const mat of Array.isArray(obj.material)
-          ? obj.material
-          : [obj.material]) {
+        for (const mat of Array.isArray(obj.material) ? obj.material : [obj.material]) {
           mat.map?.dispose();
           mat.dispose();
         }
