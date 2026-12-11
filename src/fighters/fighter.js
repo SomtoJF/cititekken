@@ -1,7 +1,7 @@
 import * as THREE from "three";
 
 const clamp = THREE.MathUtils.clamp;
-const arenaLimit = 5.5;
+export const arenaLimit = 5.5;
 const jumpDuration = 0.56;
 export const randomBetween = (min, max) => min + Math.random() * (max - min);
 

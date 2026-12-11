@@ -8,7 +8,7 @@ import {
   faceoffFade,
   faceoffTrack,
 } from "./faceoff.js";
-import { randomBetween as rand } from "./fighters/fighter.js";
+import { arenaLimit, randomBetween as rand } from "./fighters/fighter.js";
 import { roster } from "./fighters/roster.js";
 import { MatchMusic } from "./match-music.js";
 import { PlayerControls } from "./player-controls.js";
@@ -44,7 +44,6 @@ export class Arena {
     this.onUpdate = onUpdate;
     this.paused = false;
     this.speed = 1;
-    this.cameraMode = "Broadcast";
     this.sound = false;
     this.announcer = announcer;
     this.playerControls = new PlayerControls();
@@ -69,7 +68,6 @@ export class Arena {
     this.renderer.toneMappingExposure = 1.25;
     container.appendChild(this.renderer.domElement);
     this.camera = new THREE.PerspectiveCamera(37, 1, 0.1, 140);
-    this.camera.position.set(0, 4.5, 12.7);
     const LeftFighter = roster[leftFighterId];
     const RightFighter = roster[rightFighterId];
     this.fighters = [
@@ -80,8 +78,11 @@ export class Arena {
       const w = container.clientWidth,
         h = container.clientHeight;
       this.renderer.setSize(w, h);
-      this.camera.aspect = w / h;
+      this.camera.aspect = Math.max(w, 1) / Math.max(h, 1);
       this.camera.updateProjectionMatrix();
+      const halfFov = THREE.MathUtils.degToRad(this.camera.fov / 2);
+      const halfWidth = arenaLimit + 1.7;
+      this.cameraDistance = Math.max(11.6, halfWidth / (Math.tan(halfFov) * this.camera.aspect));
     };
     this.observer = new ResizeObserver(this.resize);
     this.observer.observe(container);
@@ -416,29 +417,22 @@ export class Arena {
       }
       this.shake *= Math.exp(-dt * 18);
     }
-    const mid = (this.fighters[0].x + this.fighters[1].x) / 2;
-    const portrait = this.camera.aspect < 1.15,
-      spread = Math.abs(this.fighters[0].x - this.fighters[1].x),
-      distance = Math.max(11.6, (spread + 3.4) / (0.64 * this.camera.aspect));
-    let target = new THREE.Vector3(
-      mid + Math.sin(this.elapsed * 0.17) * 0.2,
-      3.1,
-      distance,
-    );
-    if (this.cameraMode === "Ringside")
-      target.set(mid + 0.3, 2.6, Math.max(distance - 0.5, 11.1));
-    if (this.cameraMode === "Wide") target.set(mid, 4.1, distance + 3);
-    if (!this.paused) {
-      this.camera.position.lerp(target, 0.035);
-      this.camera.position.x += (Math.random() - 0.5) * this.shake;
-      this.camera.position.y += (Math.random() - 0.5) * this.shake;
-    }
-    this.camera.lookAt(mid, 1.85, 0);
+    this.updateCamera();
     this.renderer.render(this.scene, this.camera);
     if (now - (this.lastPublish || 0) > 90) {
       this.publish();
       this.lastPublish = now;
     }
+  }
+  updateCamera() {
+    // Keep a stationary fighter anchored on screen as the opponent approaches.
+    const shake = this.paused ? 0 : this.shake;
+    this.camera.position.set(
+      shake ? rand(-0.5, 0.5) * shake : 0,
+      3.1 + (shake ? rand(-0.5, 0.5) * shake : 0),
+      this.cameraDistance,
+    );
+    this.camera.lookAt(0, 1.85, 0);
   }
   dispose() {
     this.disposed = true;
